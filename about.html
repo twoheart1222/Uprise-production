@@ -9,7 +9,7 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="關於與團隊｜推手影像 Uprise-Production">
 <meta property="og:description" content="推手影像 (Uprise-Production) 由導演林家佑創立，專注於商業廣告、品牌形象影片與電影製作。">
-<meta property="og:image" content="/icon-512.png">
+<meta property="og:image" content="https://www.uprise-videoproduction.com/icon-512.png">
 <meta name="theme-color" content="#0b0b0b">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
 <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
@@ -873,6 +873,114 @@ html.has-cursor .rl-playbtn { display: none; }
   .rl-playbtn { width: 64px; height: 64px; margin: -32px 0 0 -32px; }
 }
 
+/* ==========================================================================
+   v2.1 — 手機版優化（2026-12）
+   1. 流程區「剪輯時間軸」在手機 / 平板也會固定在畫面下方，隨捲動播放、可用手指拖曳
+   2. 頁尾、作品片庫列、花絮、觸控尺寸等手機版面修正
+   ========================================================================== */
+.tl-body { touch-action: pan-y; cursor: ew-resize; }
+.timeline.scrubbing .playhead::before { width: 2px; }
+.timeline.scrubbing .clip { pointer-events: none; }
+.tl-hint { display: none; }
+.mani-sign .mono { white-space: nowrap; }
+
+/* 手機 / 平板直向：畫面固定，捲動 = 播放時間軸 */
+@media (max-width: 900px) {
+  .timeline { display: block; padding: 10px 10px 12px; }
+  .tl-head { font-size: 10px; letter-spacing: .06em; }
+  .tl-head span:first-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tl-track .clip { padding: 7px 6px; }
+  .tl-track .clip b { font-size: clamp(9.5px, 3vw, 14px); }
+  .tl-track .clip .en { display: none; }
+  .tl-audio i:nth-child(even) { display: none; }
+}
+@media (min-width: 601px) and (max-width: 900px) { .tl-track .clip .en { display: inline; } }
+@media (max-width: 900px) and (orientation: portrait) {
+  .js-motion .process::after { content: ""; display: block; height: 230vh; height: 230svh; }
+  .js-motion .process-pin {
+    position: sticky; top: 0; height: 100vh; height: 100svh; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto auto;
+    padding-block: 72px max(16px, env(safe-area-inset-bottom));
+  }
+  .js-motion .ps-stage { display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; row-gap: clamp(20px, 4.5vh, 44px); padding: 0 0 clamp(12px, 3vh, 32px); }
+  .js-motion .ps-num { display: flex; grid-column: 1; font-size: min(46vw, 25vh, 260px); margin-left: -.03em; }
+  .js-motion .ps-body { display: block; grid-column: 1; min-height: 190px; }
+  .js-motion .ps-step { padding: 0; border: 0; }
+  .js-motion .ps-step h3 { font-size: clamp(30px, 8.6vw, 48px); margin-bottom: 12px; }
+  .js-motion .tl-track { height: 60px; }
+  .js-motion .tl-track + .tl-track { height: 38px; }
+  .js-motion .tl-audio { height: 100%; }
+  .js-motion .tl-hint { display: flex; justify-content: center; align-items: center; gap: 6px; padding-top: 12px; color: var(--mute); font-size: 10px; letter-spacing: .1em; }
+}
+/* 手機橫向（高度很矮）：步驟改為直列，時間軸貼在畫面底部跟著走 */
+@media (max-width: 900px) and (orientation: landscape), (min-width: 901px) and (max-height: 520px) {
+  .process-pin { height: auto; min-height: 0; display: block; padding-block: 0; }
+  .ps-stage { display: block; padding-block: 32px 24px; }
+  .ps-num { display: none; }
+  .ps-body { min-height: 0; }
+  .ps-step { padding: 24px 0; border-top: 1px solid var(--line); }
+  .js-motion .timeline { position: sticky; bottom: max(8px, env(safe-area-inset-bottom)); z-index: 5; }
+  .tl-track { height: 52px; }
+  .tl-track .clip { padding-block: 4px; }
+  .tl-track .clip b { line-height: 1.5; }
+  .tl-track + .tl-track, .tl-ruler { display: none; }
+}
+/* 沒有動態（減少動態效果 / 動畫程式未載入）時，步驟完整列出 */
+html:not(.js-motion) .process-pin { height: auto; min-height: 0; display: block; }
+html:not(.js-motion) .ps-num { display: none; }
+html:not(.js-motion) .ps-step { padding: 28px 0; border-top: 1px solid var(--line); }
+html:not(.js-motion) .playhead, html:not(.js-motion) .tl-tc { display: none; }
+
+/* 觸控裝置沒有滑過效果：圖片進到畫面中央時亮起原色；顆粒改為靜態省電 */
+@media (hover: none) {
+  .grain { animation: none; inset: 0; }
+  .wk.in-view .wk-media img, .crew-card.in-view .crew-ph img, .frame.in-view img, .sh-item.in-view .base { filter: none; }
+  .crew-ph .open { transform: scale(1); }
+}
+
+@media (max-width: 900px) {
+  :root { --sec: clamp(104px, 16vw, 144px); }
+  .brand, .menu-btn { min-height: 44px; }
+  .nav { padding-block: 13px; }
+  .nav.scrolled { padding-block: 8px; }
+  .sec-aside { grid-column: 1 / -1; }
+  .mnav { overflow-y: auto; }
+  .mnav-foot a { padding: 5px 0; width: fit-content; }
+  .val .u-line, .cta-info a.val { padding-block: 6px 2px; }
+
+  /* 頁尾：信箱不再被切掉，連結好點 */
+  .foot-row { row-gap: 26px; }
+  .foot-c1, .foot-c2 { grid-column: 1 / -1; }
+  .foot-row > .foot-c1 { display: flex; flex-wrap: wrap; gap: 0 26px; }
+  .foot-c1 > span { flex-basis: 100%; }
+  .foot-row a { padding: 9px 0; }
+  .foot-row > .foot-c2 { gap: 0; }
+  .foot-c2 a[data-email] { text-transform: none; letter-spacing: .02em; font-size: 13px; }
+  .foot-c3 { grid-column: 1 / 8; }
+  .foot-c4 { grid-column: 8 / -1; justify-items: end; text-align: right; }
+  .to-top { min-height: 40px; margin-top: -10px; white-space: nowrap; letter-spacing: .08em; }
+  .foot-legal { color: var(--mute); padding-bottom: max(22px, env(safe-area-inset-bottom)); }
+
+  /* 作品片庫 */
+  .wa-view button { height: 38px; }
+  .wa-tab { padding: 12px 0; }
+  .wa-tabs { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 40px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 40px), transparent); padding-right: 36px; }
+
+  /* 關於：花絮照片完整入鏡 */
+  .ab-gal-track .im { height: auto !important; width: min(80vw, 520px); }
+  .ab-gal-track { align-items: flex-start; }
+  .ab-gal-scroller { scroll-padding-inline: var(--pad); }
+}
+@media (max-width: 600px) {
+  .hero-title { font-size: clamp(64px, 23.2vw, 140px); }
+  .frame { width: 76vw; }
+  .lb-bar { gap: 8px; letter-spacing: .08em; }
+  .lb-right { gap: 12px; }
+  .lb-close { min-height: 44px; }
+  /* 往下滑時只留分類列，檢視切換收到畫面外；往上滑（選單出現）時整條出現 */
+  .wa-bar { gap: 6px; top: calc(min(var(--navh, 0px) * 100, 56px + var(--navh, 0px)) - 56px); }
+}
+.for-touch { display: none; }
+@media (hover: none) { .for-touch { display: inline; } .for-mouse { display: none; } }
 </style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "LocalBusiness", "name": "推手影像製作有限公司 Uprise Production", "url": "https://www.uprise-videoproduction.com/", "image": "https://www.uprise-videoproduction.com/icon-512.png", "founder": {"@type": "Person", "name": "林家佑"}, "foundingDate": "2025", "email": "uprisevideoproduction@gmail.com", "telephone": "+886-937-672-279", "address": {"@type": "PostalAddress", "streetAddress": "臺灣大道二段285號31樓", "addressLocality": "台中市西區", "addressCountry": "TW"}, "description": "商業廣告、品牌形象影片與電影製作。"}</script>
 </head>
@@ -1185,7 +1293,23 @@ function initUI() {
   }
   initPlayer();
   initTransitions();
+  initInView();
   if (FINE && !RM) initCursor();
+}
+
+// 觸控裝置：作品 / 花絮 / 團隊照片進到畫面中央時亮起原色（桌機是滑過才亮）
+let inView = null;
+function initInView(root = document) {
+  if (!matchMedia("(hover: none)").matches || !("IntersectionObserver" in window)) return;
+  inView = inView || new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle("in-view", e.isIntersecting)), { rootMargin: "-28% -20% -28% -20%" });
+  $$(".wk, .crew-card, .frame, .sh-item", root).forEach((el) => inView.observe(el));
+}
+// YouTube 沒有高畫質縮圖時會回傳 120px 的灰圖（不會觸發 error），一併換成備援縮圖
+function thumbFallback(img) {
+  const swap = () => { if (img.dataset.fallback && img.src !== img.dataset.fallback) img.src = img.dataset.fallback; };
+  const check = () => { if (img.naturalWidth && img.naturalWidth <= 120) swap(); };
+  img.addEventListener("error", swap, { once: true }); img.addEventListener("load", check);
+  if (img.complete) check();
 }
 
 function initCursor() {
@@ -1303,7 +1427,12 @@ const HOME = {
     if (h.intro) $("[data-intro]").textContent = h.intro;
     const v = $("[data-hero-video]");
     const src = (innerWidth < 700 && h.hero_video_mobile) || h.hero_video;
-    if (src && v.getAttribute("src") !== src) { v.src = asset(src); v.play && v.play().catch(() => {}); }
+    if (src && v.getAttribute("src") !== src) {
+      // 手機改抓 Cloudinary 自動壓縮的 720p 版本；載入失敗就退回原始影片
+      const full = asset(src), lite = innerWidth < 700 ? full.replace(/(res\.cloudinary\.com\/[^/]+\/video\/upload\/)(v\d+\/)/, "$1q_auto,w_1280/$2") : full;
+      if (lite !== full) v.addEventListener("error", () => { v.src = full; v.play().catch(() => {}); }, { once: true });
+      v.src = lite; v.play && v.play().catch(() => {});
+    }
     if (h.manifesto) $("[data-mani-text]").textContent = String(h.manifesto).trim();
 
     const all = allWorks(cats), feats = featured(h, cats).map(workItem);
@@ -1334,12 +1463,12 @@ const HOME = {
       <span class="mono">(${pad(i + 1)}) ${SVC_EN[i] || "STEP"}</span><h3>${esc(s.title)}</h3><p>${esc(s.description || "")}</p></article>`).join("");
     const W = [20, 22, 32, 26, 24, 24].slice(0, svcs.length), sum = W.reduce((a, b) => a + b, 0);
     let acc = 0; CLIPS = W.map((w) => { const a = acc / sum; acc += w; return [a, acc / sum]; });
-    $("[data-tl-track]").innerHTML = svcs.map((s, i) => `<button class="clip" data-clip="${i}" style="flex:${W[i]}" tabindex="-1"><span class="mono">C${pad(i + 1)} · ${SVC_EN[i] || "STEP"}</span><b>${esc(s.title)}</b></button>`).join("");
+    $("[data-tl-track]").innerHTML = svcs.map((s, i) => `<button class="clip" data-clip="${i}" style="flex:${W[i]}" tabindex="-1"><span class="mono">C${pad(i + 1)}<span class="en"> · ${SVC_EN[i] || "STEP"}</span></span><b>${esc(s.title)}</b></button>`).join("");
     $("[data-wave]").innerHTML = Array.from({ length: 160 }, (_, i) => `<i style="height:${Math.min(96, 18 + Math.abs(Math.sin(i * .37) * 50 + Math.sin(i * 1.9) * 22 + Math.sin(i * .07) * 18)).toFixed(0)}%"></i>`).join("");
 
     const bts = (h.behind_the_scenes || []).map((b) => (typeof b === "string" ? b : b && b.image)).filter(Boolean);
     $("[data-strip]").innerHTML = bts.map((src, i) => `<figure class="frame" style="margin:0">
-      <img src="${esc(asset(src))}" alt="推手影像拍攝現場花絮 ${i + 1}" draggable="false" decoding="async">
+      <img src="${esc(asset(src))}" alt="推手影像拍攝現場花絮 ${i + 1}" draggable="false" loading="lazy" decoding="async">
       <figcaption class="mono"><span>UPR ${1001 + i}</span><span>▸ ${pad((i * 7) % 24)}</span></figcaption></figure>`).join("");
     $("[data-cta-title]").innerHTML = lnHTML(lines(T("foot_cta")), "開機");
   },
@@ -1356,7 +1485,7 @@ const HOME = {
       $("[data-hero-sound-tag]").textContent = on ? "SOUND ON" : "SOUND OFF";
     });
     new IntersectionObserver(([e]) => { if (e.isIntersecting) v.play().catch(() => {}); else v.pause(); }).observe($("[data-hero]"));
-    $$("[data-fallback]").forEach((img) => img.addEventListener("error", () => { if (img.src !== img.dataset.fallback) img.src = img.dataset.fallback; }, { once: true }));
+    $$("[data-fallback]").forEach(thumbFallback);
     splitChars($("[data-split]"));
     this.strip();
   },
@@ -1429,20 +1558,32 @@ const HOME = {
       });
     });
 
-    G.matchMedia().add("(min-width: 901px)", () => {
+    // 剪輯時間軸：桌機釘選 / 手機直向 sticky / 手機橫向貼底，共用同一套播放頭
+    const timeline = (mode) => {
       const steps = $$("[data-ps-step]"), clips = $$("[data-clip]"), roller = $("[data-ps-roller]");
-      const ph = $("[data-playhead]"), ptc = $("[data-ptc]"), body = $("[data-tl-body]");
-      const TOTAL_S = 90; let cur = -1;
-      steps.forEach((s, i) => G.set(s, { position: i ? "absolute" : "relative", inset: i ? "0 0 auto 0" : "", autoAlpha: i ? 0 : 1 }));
+      if (!steps.length) return;
+      const ph = $("[data-playhead]"), ptc = $("[data-ptc]"), body = $("[data-tl-body]"), tlBox = $("[data-timeline]");
+      const proc = $("[data-process]"), pin = $("[data-process-pin]");
+      const TOTAL_S = 90, stacked = mode !== "list"; let cur = -1;
+      if (stacked) steps.forEach((s, i) => G.set(s, { position: i ? "absolute" : "relative", inset: i ? "0 0 auto 0" : "", autoAlpha: i ? 0 : 1 }));
       const setStep = (i) => {
         if (i === cur) return; const prev = cur; cur = i;
         clips.forEach((c, k) => { c.classList.toggle("on", k === i); c.classList.toggle("done", k < i); });
+        if (!stacked) return;
         roller.style.transform = `translateY(${-i * 100 / steps.length}%)`;
+        // 快速拖曳可能一次跨多步：除了目前與上一步，其餘全部收起
+        steps.forEach((s, k) => { if (k !== i && k !== prev) { G.killTweensOf(s); G.set(s, { autoAlpha: 0 }); } });
         if (prev >= 0) G.to(steps[prev], { autoAlpha: 0, y: i > prev ? -24 : 24, duration: .5, ease: "power3.in", overwrite: true });
         G.fromTo(steps[i], { autoAlpha: 0, y: i > prev ? 30 : -30 }, { autoAlpha: 1, y: 0, duration: .9, delay: prev >= 0 ? .25 : 0, ease: "expo.out", overwrite: true });
       };
+      const spacer = () => parseFloat(getComputedStyle(proc, "::after").height) || 0;
+      const range = mode === "pin"
+        ? { trigger: pin, start: "top top", end: () => "+=" + innerHeight * 2.4, pin, scrub: true }
+        : mode === "sticky"
+          ? { trigger: proc, start: () => proc.getBoundingClientRect().bottom + scrollY - spacer() - pin.offsetHeight, end: () => "+=" + spacer() }
+          : { trigger: steps[0].parentElement, start: "top 55%", end: "bottom 60%" };
       const st = ST.create({
-        trigger: "[data-process-pin]", start: "top top", end: () => "+=" + innerHeight * 2.4, pin: "[data-process-pin]", scrub: true, invalidateOnRefresh: true,
+        ...range, invalidateOnRefresh: true,
         onUpdate: (self) => {
           const p = self.progress;
           ph.style.transform = `translate3d(${p * body.clientWidth}px,0,0)`;
@@ -1453,12 +1594,27 @@ const HOME = {
         }
       });
       setStep(0);
-      clips.forEach((c, k) => c.addEventListener("click", () => { const [a, b] = CLIPS[k]; scrollToY(st.start + (st.end - st.start) * ((a + b) / 2)); }));
-      return () => steps.forEach((s) => G.set(s, { clearProps: "all" }));
-    });
-    G.matchMedia().add("(max-width: 900px)", () => {
-      $$("[data-ps-step]").forEach((s) => G.from(s, { opacity: 0, y: 30, duration: 1, ease: "expo.out", scrollTrigger: { trigger: s, start: "top 88%" } }));
-    });
+      // 點片段跳到該段；按住左右拖曳 = 拉播放頭（滑鼠、手指皆可）
+      const ac = new AbortController(), on = (el, ev, fn, o) => el.addEventListener(ev, fn, { signal: ac.signal, ...o });
+      let pid = null, sx = 0, drag = false, dragged = false;
+      const jump = (y) => lenis ? lenis.scrollTo(y, { immediate: true, force: true }) : scrollTo(0, y);
+      on(body, "pointerdown", (e) => { if (e.button) return; pid = e.pointerId; sx = e.clientX; drag = dragged = false; });
+      on(body, "pointermove", (e) => {
+        if (e.pointerId !== pid) return;
+        if (!drag && Math.abs(e.clientX - sx) > 6) { drag = dragged = true; body.setPointerCapture(pid); tlBox.classList.add("scrubbing"); }
+        if (!drag) return;
+        const r = body.getBoundingClientRect(), p = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
+        jump(st.start + (st.end - st.start) * p);
+      });
+      const end = (e) => { if (e.pointerId !== pid) return; pid = null; drag = false; tlBox.classList.remove("scrubbing"); };
+      on(body, "pointerup", end); on(body, "pointercancel", end);
+      clips.forEach((c, k) => on(c, "click", () => { if (dragged) { dragged = false; return; } const [a, b] = CLIPS[k]; scrollToY(st.start + (st.end - st.start) * ((a + b) / 2)); }));
+      return () => { ac.abort(); steps.forEach((s) => { G.killTweensOf(s); G.set(s, { clearProps: "all" }); }); clips.forEach((c) => c.classList.remove("on", "done")); };
+    };
+    const mm = G.matchMedia();
+    mm.add("(min-width: 901px) and (min-height: 521px)", () => timeline("pin"));
+    mm.add("(max-width: 900px) and (orientation: portrait)", () => timeline("sticky"));
+    mm.add("(max-width: 900px) and (orientation: landscape), (min-width: 901px) and (max-height: 520px)", () => timeline("list"));
 
     const st = this.stripState;
     if (st) ST.create({ trigger: "[data-strip-sc]", start: "top bottom", end: "bottom top", onUpdate: (self) => { st.prog = self.progress; st.apply(); } });
@@ -1578,7 +1734,7 @@ const WORKS = {
     if (same) return;
     this.cur = i;
     const a = $("[data-rl-a]"), b = $("[data-rl-b]"), bg = $("[data-rl-bg]");
-    const fallback = (img) => { img.onerror = () => { if (img.src !== w.img2) img.src = w.img2; }; };
+    const fallback = (img) => { const swap = () => { if (img.src !== w.img2) img.src = w.img2; }; img.onerror = swap; img.onload = () => { if (img.naturalWidth <= 120) swap(); }; };
     $("[data-rl-sc]").src = w.img;
     if (instant || !MOTION) { fallback(a); a.src = w.img; bg.src = w.img2; }
     else {
@@ -1623,7 +1779,8 @@ const WORKS = {
         <h2 class="sh-title">${esc(w.title)}</h2>
         <p class="sh-sub"><span>${esc(w.client)}</span><span class="mono">${esc(w.catEn)}</span></p></article>`).join("")}</div></div>`;
     $$("[data-sh]", box).forEach((el) => scrubber(el, () => this.list()[+el.dataset.sh], ".sc"));
-    $$("[data-fallback]", box).forEach((img) => img.addEventListener("error", () => { if (img.src !== img.dataset.fallback) img.src = img.dataset.fallback; }, { once: true }));
+    $$("[data-fallback]", box).forEach(thumbFallback);
+    initInView(box);
   },
 
   /* ---------- INDEX ---------- */

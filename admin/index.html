@@ -10,6 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&family=Italiana&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.2/Sortable.min.js" defer></script>
 <style>
 :root {
   --bg: #0a0a0f;
@@ -284,6 +285,53 @@ hr.divider { border: none; border-top: 1px solid var(--border); }
   .photo-adjust-grid { grid-template-columns: 1fr; }
   .photo-device-grid { grid-template-columns: 1fr; }
 }
+
+/* ===== 拖曳排序（作品 / 首頁精選） ===== */
+.drag-handle { flex: none; width: 28px; align-self: stretch; min-height: 28px; display: flex; align-items: center; justify-content: center; color: #666; cursor: grab; touch-action: none; }
+.drag-handle:hover { color: var(--accent); }
+.sort-ghost { opacity: .35; outline: 2px dashed var(--accent); outline-offset: -2px; }
+.sort-float { opacity: .95 !important; box-shadow: 0 18px 50px rgba(0,0,0,.7); }
+body.is-sorting, body.is-sorting * { cursor: grabbing !important; user-select: none; }
+body.is-sorting iframe { pointer-events: none; }
+.work-list { min-height: 58px; }
+.work-list:empty::before { content: '尚無作品，可把其他分類的作品拖進來'; color: var(--muted); font-size: .82rem; padding: 18px; border: 1px dashed var(--border); border-radius: 8px; }
+.work-item { padding: 8px 12px 8px 4px; }
+.work-row { display: flex; align-items: center; gap: 12px; }
+.work-row .work-no { width: 20px; color: var(--muted); font-size: .75rem; text-align: right; font-variant-numeric: tabular-nums; }
+.work-thumb { flex: none; width: 80px; aspect-ratio: 16/9; border-radius: 5px; overflow: hidden; background: #000; display: grid; place-items: center; color: #444; }
+.work-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.work-text { flex: 1; min-width: 0; cursor: pointer; }
+.work-text > * { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.work-text small { display: block; color: var(--muted); font-size: .76rem; margin-top: 3px; }
+.work-form { display: none; flex-direction: column; gap: 14px; padding: 16px 0 10px 28px; }
+.work-item.open .work-form { display: flex; }
+.work-item.open .btn-edit { color: var(--accent); border-color: var(--accent); }
+
+.feat-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.feat-count { color: var(--accent2); font-size: .85rem; white-space: nowrap; }
+.feat-picked { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; min-height: 60px; }
+.feat-picked:empty::before { content: '尚未選擇作品。留白時，首頁會顯示預設的 4 部作品。'; grid-column: 1/-1; color: var(--muted); font-size: .82rem; padding: 20px; border: 1px dashed var(--border); border-radius: 8px; }
+.feat-card { position: relative; background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; cursor: grab; touch-action: none; }
+.feat-card:hover { border-color: rgba(255,140,0,.45); }
+.feat-card.missing { border-color: var(--danger); }
+.feat-img { position: relative; aspect-ratio: 16/9; background: #000; overflow: hidden; }
+.feat-img img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
+.feat-no { position: absolute; left: 8px; top: 8px; min-width: 24px; height: 24px; padding: 0 6px; border-radius: 6px; display: grid; place-items: center; background: var(--grad); color: #111; font-size: .78rem; font-weight: 700; }
+.feat-remove { position: absolute; right: 8px; top: 8px; width: 28px; height: 28px; border: 0; border-radius: 6px; background: rgba(0,0,0,.7); color: #fff; cursor: pointer; }
+.feat-remove:hover { background: var(--danger); }
+.feat-cap { padding: 9px 10px 10px; font-size: .8rem; line-height: 1.45; }
+.feat-cap b { display: block; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.feat-cap small { color: var(--muted); font-size: .72rem; }
+.feat-card.missing .feat-cap small, .feat-warn { color: var(--danger) !important; }
+.feat-search { background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; padding: 9px 14px; color: var(--text); font: inherit; font-size: .86rem; outline: none; width: 100%; }
+.feat-search:focus { border-color: rgba(255,140,0,.5); }
+.feat-lib { max-height: 460px; overflow-y: auto; display: flex; flex-direction: column; gap: 18px; padding-right: 6px; }
+.feat-group h4 { font-size: .78rem; font-weight: 500; color: var(--muted); margin-bottom: 8px; }
+.feat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+.feat-opt { position: relative; padding: 0; text-align: left; color: var(--text); font-family: var(--font); background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; cursor: pointer; transition: border-color .2s, opacity .2s; }
+.feat-opt:hover, .feat-opt:focus-visible { border-color: var(--accent); outline: none; }
+.feat-opt[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.feat-opt.full { opacity: .4; }
 </style>
 </head>
 <body>
@@ -373,7 +421,14 @@ hr.divider { border: none; border-top: 1px solid var(--border); }
           <div class="field"><label>主視覺短介紹</label><textarea id="home-intro" style="min-height:70px" placeholder="電影級影像製作。從策劃、拍攝到後期…"></textarea></div>
         </div>
         <div class="field"><label>理念標語</label><textarea id="home-manifesto" placeholder="影像不只是紀錄，而是能被感受、被記住、被分享的故事。"></textarea></div>
-        <div class="field"><label>首頁精選作品（YouTube 連結，一行一個，最多 6 個）</label><textarea id="home-featured" style="min-height:120px" placeholder="https://youtu.be/-wELkE0IQwc"></textarea><div class="field-hint">需是「作品」頁已存在的影片。留白時自動取每個分類的第一部。</div></div>
+      </div>
+      <div class="card" id="featured-card">
+        <div class="card-title feat-head"><span>首頁精選作品</span><span class="feat-count" id="feat-count"></span></div>
+        <div class="field-hint" style="color:var(--muted)">從下方作品庫點選要放在首頁的影片（最多 6 部），再拖曳上方卡片調整順序。完成後按右上角「儲存變更」。</div>
+        <div class="feat-picked" id="feat-picked"></div>
+        <hr class="divider">
+        <input class="feat-search" id="feat-search" type="search" placeholder="搜尋作品標題、客戶或分類" aria-label="搜尋作品">
+        <div class="feat-lib" id="feat-lib"></div>
       </div>
       <div class="card">
         <div class="card-title">
@@ -401,7 +456,7 @@ hr.divider { border: none; border-top: 1px solid var(--border); }
         <div class="list-header">
           <div>
             <div class="card-title" style="border:0;padding:0">作品分類</div>
-            <div class="field-hint" style="margin-top:8px">可新增、重新命名、排序、刪除分類，並在分類內新增作品。</div>
+            <div class="field-hint" style="margin-top:8px;color:var(--muted)">按住作品左側的 <i class="fas fa-grip-vertical"></i> 拖曳排序，也可以拖到其他分類；點作品可展開編輯。排好後按右上角「儲存變更」。</div>
           </div>
           <button class="btn-add" onclick="addWorkCategory()"><i class="fas fa-folder-plus"></i> 新增分類</button>
         </div>
@@ -666,6 +721,7 @@ async function loadAllData() {
       const snap = await getDoc(doc(db,'pages',page));
       if (snap.exists()) window.data[page] = stripVolatileImageUrls(snap.data());
     }
+    rememberSavedWorks();
     renderAll();
     updateStats();
     syncPreviewCache();
@@ -1171,11 +1227,111 @@ window.updatePhotoPreviewImage = (index, url) => {
 // Home
 function renderHome() {
   const d = window.data.home;
-  ['hero_text','logo','hero_video','hero_video_mobile','hero_word','intro','manifesto','featured','cloudinary_preset'].forEach(k => {
+  ['hero_text','logo','hero_video','hero_video_mobile','hero_word','intro','manifesto','cloudinary_preset'].forEach(k => {
     const el = document.getElementById('home-'+k); if(el) el.value = Array.isArray(d[k]) ? d[k].join('\n') : (d[k]||'');
   });
-  renderServices(); renderBts();
+  if (!featuredList().length) d.featured = [...DEFAULT_FEATURED];
+  renderServices(); renderBts(); renderFeatured();
 }
+
+// ===== 共用：作品小工具與拖曳排序 =====
+const escHtml = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const videoId = url => (String(url || '').match(/(?:youtu\.be\/|[?&]v=|shorts\/|embed\/)([A-Za-z0-9_-]{11})/) || [])[1] || '';
+const workThumb = w => {
+  if (w.image) return /^(https?:|data:|blob:|\/)/.test(w.image) ? w.image : '../' + w.image;
+  const id = videoId(w.link); return id ? `https://i.ytimg.com/vi/${id}/mqdefault.jpg` : '';
+};
+const thumbImg = w => { const src = workThumb(w); return src ? `<img src="${escHtml(src)}" alt="" loading="lazy" draggable="false" onerror="this.remove()">` : '<i class="fas fa-film"></i>'; };
+
+function makeSortable(el, options) {
+  if (!window.Sortable || !el) return null; // 套件沒載入時仍可用上下箭頭
+  return window.Sortable.create(el, {
+    animation: 180, forceFallback: true, fallbackOnBody: true, fallbackTolerance: 4,
+    scroll: true, bubbleScroll: true, scrollSensitivity: 90, scrollSpeed: 14,
+    ghostClass: 'sort-ghost', fallbackClass: 'sort-float',
+    ...options,
+    onStart: () => document.body.classList.add('is-sorting'),
+    onEnd: evt => { document.body.classList.remove('is-sorting'); setTimeout(() => options.onDrop(evt), 0); }
+  });
+}
+
+// ===== 首頁精選作品 =====
+const FEATURED_MAX = 6;
+// 與前台 js/uprise-data.js 的預設精選一致（後台沒選時首頁顯示這 4 部）
+const DEFAULT_FEATURED = ['https://youtu.be/-wELkE0IQwc', 'https://youtu.be/-PwiVNiFrdo', 'https://youtu.be/hQEk3IoBtq4', 'https://youtu.be/ydvPTXpeDoA'];
+let savedWorkIds = new Set();
+let featuredSortable = null;
+
+function featuredList() {
+  const f = window.data.home.featured;
+  return (Array.isArray(f) ? f : String(f || '').split(/\n+/))
+    .map(x => String((x && typeof x === 'object' ? x.link : x) || '').trim()).filter(Boolean);
+}
+function rememberSavedWorks() {
+  normalizeWorkCategories();
+  savedWorkIds = new Set(window.data.works.portfolio_categories.flatMap(c => c.items.map(w => videoId(w.link))).filter(Boolean));
+}
+function featuredLibrary() {
+  normalizeWorkCategories();
+  const seen = new Set();
+  return window.data.works.portfolio_categories.map(c => ({
+    name: c.name || '未命名分類',
+    items: c.items.filter(w => { const id = videoId(w.link); if (!id || seen.has(id)) return false; seen.add(id); return true; })
+  })).filter(c => c.items.length);
+}
+function setFeatured(links) {
+  window.data.home.featured = links;
+  renderFeatured();
+  schedulePreviewRefresh();
+}
+function renderFeatured() {
+  const box = document.getElementById('feat-picked'); if (!box) return;
+  const lib = featuredLibrary(), byId = new Map(lib.flatMap(c => c.items.map(w => [videoId(w.link), w])));
+  const picked = featuredList(), ids = picked.map(videoId);
+  const valid = ids.filter(id => byId.has(id)).length;
+  document.getElementById('feat-count').textContent = `已選 ${valid} / ${FEATURED_MAX}`;
+  let no = 0;
+  box.innerHTML = picked.map((link, i) => {
+    const w = byId.get(ids[i]);
+    const note = !w ? '作品頁已沒有這部影片，首頁不會顯示' : !savedWorkIds.has(ids[i]) ? '請先到「作品」按儲存，首頁才會顯示' : '';
+    return `<div class="feat-card${w ? '' : ' missing'}" data-link="${escHtml(link)}">
+      <div class="feat-img">${thumbImg(w || { link })}<span class="feat-no">${w ? ++no : '!'}</span>
+        <button type="button" class="feat-remove" data-feat-remove="${i}" aria-label="移除 ${escHtml(w ? w.title : link)}" title="從首頁移除"><i class="fas fa-times"></i></button></div>
+      <div class="feat-cap"><b title="${escHtml(w ? w.title : link)}">${escHtml(w ? w.title || '未命名作品' : link)}</b><small class="${note ? 'feat-warn' : ''}">${escHtml(note || w.client || '')}</small></div>
+    </div>`;
+  }).join('');
+  if (featuredSortable) featuredSortable.destroy();
+  featuredSortable = makeSortable(box, { draggable: '.feat-card', filter: '.feat-remove', preventOnFilter: false,
+    onDrop: () => setFeatured([...box.querySelectorAll('.feat-card')].map(c => c.dataset.link)) });
+
+  const q = document.getElementById('feat-search').value.trim().toLowerCase();
+  const libBox = document.getElementById('feat-lib'), top = libBox.scrollTop;
+  libBox.innerHTML = lib.map(c => {
+    const items = c.items.filter(w => !q || `${w.title} ${w.client} ${c.name}`.toLowerCase().includes(q));
+    return items.length ? `<div class="feat-group"><h4>${escHtml(c.name)}</h4><div class="feat-grid">${items.map(w => {
+      const id = videoId(w.link), at = ids.indexOf(id), on = at >= 0;
+      return `<button type="button" class="feat-opt${!on && valid >= FEATURED_MAX ? ' full' : ''}" data-feat-toggle="${id}" aria-pressed="${on}">
+        <div class="feat-img">${thumbImg(w)}${on ? '<span class="feat-no"><i class="fas fa-check"></i></span>' : ''}</div>
+        <div class="feat-cap"><b title="${escHtml(w.title)}">${escHtml(w.title || '未命名作品')}</b><small>${escHtml(w.client)}</small></div></button>`;
+    }).join('')}</div></div>` : '';
+  }).join('') || '<div style="color:var(--muted);font-size:.82rem">找不到符合的作品</div>';
+  libBox.scrollTop = top;
+}
+document.getElementById('featured-card').addEventListener('click', event => {
+  const rm = event.target.closest('[data-feat-remove]'), tg = event.target.closest('[data-feat-toggle]');
+  const list = featuredList();
+  if (rm) { list.splice(Number(rm.dataset.featRemove), 1); setFeatured(list); return; }
+  if (!tg) return;
+  const id = tg.dataset.featToggle;
+  if (list.some(l => videoId(l) === id)) { setFeatured(list.filter(l => videoId(l) !== id)); }
+  else {
+    const known = new Set(featuredLibrary().flatMap(c => c.items.map(w => videoId(w.link))));
+    if (list.filter(l => known.has(videoId(l))).length >= FEATURED_MAX) { showToast(`最多選 ${FEATURED_MAX} 部，請先移除一部`, 'error'); return; }
+    setFeatured([...list, 'https://youtu.be/' + id]);
+  }
+  const again = document.querySelector(`[data-feat-toggle="${id}"]`); if (again) again.focus({ preventScroll: true });
+});
+document.getElementById('feat-search').addEventListener('input', event => { event.stopPropagation(); renderFeatured(); });
 
 // 服務項目同時用於：首頁「我們做什麼」與關於頁「製作流程」
 window.renderServices = () => {
@@ -1251,31 +1407,63 @@ function renderWorks() {
           </div>
         </div>
       </div>
-      <div class="list-items" id="list-category-${categoryIndex}"></div>
+      <div class="list-items work-list" id="list-category-${categoryIndex}" data-category="${categoryIndex}"></div>
     </div>`).join('');
   d.portfolio_categories.forEach((category, index) => renderWorkList(index));
+  workSortables.forEach(s => s && s.destroy());
+  workSortables = [...document.querySelectorAll('.work-list')].map(el => makeSortable(el, {
+    group: 'works', handle: '.drag-handle', draggable: '.work-item', onDrop: dropWork
+  }));
 }
+let workSortables = [];
+const openWorks = new WeakSet(); // 目前展開編輯的作品
+function dropWork(evt) {
+  const cats = window.data.works.portfolio_categories;
+  const from = Number(evt.from.dataset.category), to = Number(evt.to.dataset.category);
+  if (from === to && evt.oldDraggableIndex === evt.newDraggableIndex) return;
+  const [work] = cats[from].items.splice(evt.oldDraggableIndex, 1);
+  cats[to].items.splice(evt.newDraggableIndex, 0, work);
+  renderWorkList(from);
+  if (to !== from) { renderWorkList(to); showToast(`已移到「${cats[to].name || '未命名分類'}」，記得儲存`); }
+  schedulePreviewRefresh();
+}
+window.toggleWork = (categoryIndex, i) => {
+  const w = window.data.works.portfolio_categories[categoryIndex].items[i];
+  openWorks.has(w) ? openWorks.delete(w) : openWorks.add(w);
+  document.getElementById('list-category-' + categoryIndex).children[i].classList.toggle('open', openWorks.has(w));
+};
+window.editWork = (input, categoryIndex, i, key) => {
+  const w = window.data.works.portfolio_categories[categoryIndex].items[i];
+  w[key] = input.value;
+  const row = input.closest('.work-item');
+  row.querySelector('.list-item-title').textContent = w.title || '未命名作品';
+  row.querySelector('.work-text small').textContent = w.client || '';
+  if (key === 'link' || key === 'image') row.querySelector('.work-thumb').innerHTML = thumbImg(w);
+  schedulePreviewRefresh();
+};
 
 window.renderWorkList = categoryIndex => {
   const items = window.data.works.portfolio_categories[categoryIndex].items;
-  document.getElementById('list-category-' + categoryIndex).innerHTML = items.length === 0
-    ? '<div style="color:var(--muted);font-size:0.82rem">尚無作品</div>'
-    : items.map((w, i) => `
-    <div class="list-item">
-      <div class="list-item-header">
-        <span class="list-item-title">${w.title || '未命名作品'}</span>
+  const field = (label, key, w, i, ph = '') => `<div class="field"><label>${label}</label><input value="${escHtml(w[key])}" placeholder="${ph}" oninput="editWork(this,${categoryIndex},${i},'${key}')"></div>`;
+  document.getElementById('list-category-' + categoryIndex).innerHTML = items.map((w, i) => `
+    <div class="list-item work-item${openWorks.has(w) ? ' open' : ''}">
+      <div class="work-row">
+        <span class="drag-handle" title="拖曳排序"><i class="fas fa-grip-vertical"></i></span>
+        <span class="work-no">${i + 1}</span>
+        <div class="work-thumb">${thumbImg(w)}</div>
+        <div class="work-text" onclick="toggleWork(${categoryIndex},${i})"><div class="list-item-title">${escHtml(w.title || '未命名作品')}</div><small>${escHtml(w.client)}</small></div>
         <div class="list-item-actions">
-          <button class="btn-icon" onclick="moveCategoryItem(${categoryIndex},${i},-1)"><i class="fas fa-chevron-up"></i></button>
-          <button class="btn-icon" onclick="moveCategoryItem(${categoryIndex},${i},1)"><i class="fas fa-chevron-down"></i></button>
-          <button class="btn-icon danger" onclick="window.data.works.portfolio_categories[${categoryIndex}].items.splice(${i},1);renderWorkList(${categoryIndex});schedulePreviewRefresh()"><i class="fas fa-trash"></i></button>
+          <button class="btn-icon btn-edit" onclick="toggleWork(${categoryIndex},${i})" title="編輯" aria-label="編輯"><i class="fas fa-pen"></i></button>
+          <button class="btn-icon" onclick="moveCategoryItem(${categoryIndex},${i},-1)" title="上移" aria-label="上移"><i class="fas fa-chevron-up"></i></button>
+          <button class="btn-icon" onclick="moveCategoryItem(${categoryIndex},${i},1)" title="下移" aria-label="下移"><i class="fas fa-chevron-down"></i></button>
+          <button class="btn-icon danger" onclick="window.data.works.portfolio_categories[${categoryIndex}].items.splice(${i},1);renderWorkList(${categoryIndex});schedulePreviewRefresh()" title="刪除" aria-label="刪除"><i class="fas fa-trash"></i></button>
         </div>
       </div>
-      <div class="field-row">
-        <div class="field"><label>標題</label><input value="${w.title || ''}" oninput="window.data.works.portfolio_categories[${categoryIndex}].items[${i}].title=this.value;schedulePreviewRefresh()"></div>
-        <div class="field"><label>Client</label><input value="${w.client || ''}" oninput="window.data.works.portfolio_categories[${categoryIndex}].items[${i}].client=this.value;schedulePreviewRefresh()"></div>
+      <div class="work-form">
+        <div class="field-row">${field('標題', 'title', w, i)}${field('Client', 'client', w, i)}</div>
+        ${field('YouTube URL', 'link', w, i, 'https://www.youtube.com/watch?v=...')}
+        ${field('Cover image URL', 'image', w, i, '選填，留白會自動使用 YouTube 縮圖')}
       </div>
-      <div class="field"><label>YouTube URL</label><input value="${w.link || ''}" placeholder="https://www.youtube.com/watch?v=..." oninput="window.data.works.portfolio_categories[${categoryIndex}].items[${i}].link=this.value;schedulePreviewRefresh()"></div>
-      <div class="field"><label>Cover image URL</label><input value="${w.image || ''}" oninput="window.data.works.portfolio_categories[${categoryIndex}].items[${i}].image=this.value;schedulePreviewRefresh()"></div>
     </div>`).join('');
 };
 window.addWorkCategory = () => {
@@ -1301,8 +1489,11 @@ window.moveCategoryItem = (categoryIndex, index, dir) => {
   schedulePreviewRefresh();
 };
 window.addWork = categoryIndex => {
-  window.data.works.portfolio_categories[categoryIndex].items.push({title:'', client:'', link:'', image:''});
+  const work = {title:'', client:'', link:'', image:''};
+  window.data.works.portfolio_categories[categoryIndex].items.push(work);
+  openWorks.add(work);
   renderWorkList(categoryIndex);
+  document.getElementById('list-category-' + categoryIndex).lastElementChild.querySelector('.work-form input').focus();
   schedulePreviewRefresh();
 };
 
@@ -1565,7 +1756,7 @@ window.saveCurrentPanel = async () => {
     ['hero_text','logo','hero_video','hero_video_mobile','hero_word','intro','manifesto','cloudinary_preset'].forEach(k=>{
       const el=document.getElementById('home-'+k); if(el) window.data.home[k]=el.value;
     });
-    const fe=document.getElementById('home-featured'); if(fe) window.data.home.featured=fe.value.split(/\n+/).map(s=>s.trim()).filter(Boolean);
+    window.data.home.featured = featuredList();
   }
   if(panel==='works') {
     window.data.works.title=document.getElementById('works-title').value;
@@ -1602,6 +1793,7 @@ window.saveCurrentPanel = async () => {
     else {
       window.data[panel] = stripVolatileImageUrls(window.data[panel]);
       await setDoc(doc(db,'pages',panel), window.data[panel]);
+      if (panel === 'works') rememberSavedWorks();
     }
     showToast('\u5df2\u5132\u5b58\u4e26\u66f4\u65b0\u9810\u89bd');
     updateStats();
@@ -1664,6 +1856,8 @@ document.querySelectorAll('.nav-item').forEach(item=>{
     item.classList.add('active');
     document.getElementById('panel-'+panel).classList.add('active');
     window.currentPanel=panel;
+    document.getElementById('main').scrollTop = 0;
+    if (panel === 'home') renderFeatured();
     document.getElementById('page-title').textContent=panelTitles[panel];
     document.getElementById('btn-save').style.display=panel==='dashboard'?'none':'flex';
     updatePreviewPage(panel);

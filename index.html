@@ -9,16 +9,28 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="推手影像 Uprise-Production｜台中影像製作・商業廣告・品牌形象影片">
 <meta property="og:description" content="推手影像 (Uprise-Production) 由導演林家佑創立，專注於商業廣告、品牌形象影片與電影製作。">
-<meta property="og:image" content="https://www.uprise-videoproduction.com/icon-512.png">
+<meta property="og:image" content="https://www.uprise-videoproduction.com/og-cover.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://www.uprise-videoproduction.com/">
+<meta property="og:site_name" content="推手影像 Uprise-Production">
+<meta property="og:locale" content="zh_TW">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://www.uprise-videoproduction.com/">
 <meta name="theme-color" content="#0b0b0b">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
 <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
-<script>(function(){var e="first";try{if(sessionStorage.getItem("uprise-nav")){e="nav";sessionStorage.removeItem("uprise-nav")}}catch(x){}try{var r=document.referrer&&new URL(document.referrer);if(r&&r.origin===location.origin&&r.href!==location.href)e="nav"}catch(x){}document.documentElement.dataset.entry=e})();</script>
+<script>(function(){var e="first";try{if(sessionStorage.getItem("uprise-nav")){e="nav";sessionStorage.removeItem("uprise-nav")}}catch(x){}try{var r=document.referrer&&new URL(document.referrer);if(r&&r.origin===location.origin&&r.href!==location.href)e="nav"}catch(x){}if(/[?&]preview=/.test(location.search))e="nav";document.documentElement.dataset.entry=e})();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://i.ytimg.com">
+<link rel="modulepreload" href="js/uprise-data.js">
+<link rel="modulepreload" href="js/uprise-copy.js">
+<link rel="modulepreload" href="firebase-frontend-loader.js">
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js">
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js">
 <link rel="preconnect" href="https://res.cloudinary.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;900&display=swap" rel="stylesheet">
 <style>
@@ -982,6 +994,28 @@ html:not(.js-motion) .playhead, html:not(.js-motion) .tl-tc { display: none; }
 }
 .for-touch { display: none; }
 @media (hover: none) { .for-touch { display: inline; } .for-mouse { display: none; } }
+
+/* ===== v2.2 — 客戶動線（2026-12-30） ===== */
+.lb-links { display: flex; align-items: center; gap: 22px; flex: none; }
+.lb-links .pill { height: 42px; font-family: var(--sans); text-transform: none; font-size: 14px; }
+.lb.vertical { width: min(94vw, calc((100svh - 230px) * 9 / 16), 480px); min-width: min(94vw, 330px); }
+.lb.vertical .lb-frame { aspect-ratio: 9 / 16; max-height: calc(100svh - 230px); }
+.lb.vertical .lb-meta { flex-direction: column; gap: 14px; }
+.lb.vertical .lb-bar [data-lb-now] { display: none; }
+.hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+.fld .err { font-family: var(--sans); font-size: 12px; letter-spacing: .02em; text-transform: none; }
+.ct-msg.error { color: #ff8a70; max-width: 30em; font-family: var(--sans); font-size: 14px; letter-spacing: 0; text-transform: none; line-height: 1.8; }
+.ct-msg.error a { color: var(--paper); text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 600px) {
+  .lb-links { width: 100%; justify-content: space-between; gap: 12px; }
+  .hero-actions .sound { height: 36px; flex-basis: 100%; padding: 0; }
+}
+/* 影片視窗與成員介紹開在最上層，自訂游標會被蓋住：在裡面改用系統滑鼠 */
+html.has-cursor dialog, html.has-cursor dialog::backdrop { cursor: auto; }
+html.has-cursor dialog a, html.has-cursor dialog button:not(:disabled) { cursor: pointer; }
+html.has-cursor dialog button:disabled { cursor: default; }
+html.has-cursor:has(dialog[open]) { cursor: auto; }
+html.has-cursor:has(dialog[open]) .cursor { visibility: hidden; }
 </style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "LocalBusiness", "name": "推手影像製作有限公司 Uprise Production", "url": "https://www.uprise-videoproduction.com/", "image": "https://www.uprise-videoproduction.com/icon-512.png", "founder": {"@type": "Person", "name": "林家佑"}, "foundingDate": "2025", "email": "uprisevideoproduction@gmail.com", "telephone": "+886-937-672-279", "address": {"@type": "PostalAddress", "streetAddress": "臺灣大道二段285號31樓", "addressLocality": "台中市西區", "addressCountry": "TW"}, "description": "商業廣告、品牌形象影片與電影製作。"}</script>
 </head>
@@ -1042,6 +1076,7 @@ html:not(.js-motion) .playhead, html:not(.js-motion) .tl-tc { display: none; }
         <p class="hero-intro" data-intro>電影級影像製作。從策劃、拍攝到後期，把想法推向更清晰的畫面。</p>
         <div class="hero-actions">
           <a class="pill solid" href="#works" data-scroll data-cursor="link">觀看作品 <span class="arw">↓</span></a>
+          <a class="pill" href="contact.html" data-cursor="link"><span data-tx="home_cta">聊聊你的案子</span></a>
           <button class="sound" data-sound aria-pressed="false" data-cursor="link"><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="mono" data-sound-t>SOUND OFF</span></button>
         </div>
       </div>
@@ -1143,10 +1178,10 @@ html:not(.js-motion) .playhead, html:not(.js-motion) .tl-tc { display: none; }
   <div class="foot-legal mono"><span data-tx="foot_company">推手影像製作有限公司</span><span>© <span data-year>2026</span> <span data-tx="foot_copyright">UPRISE-PRODUCTION</span></span></div>
 </footer>
 <dialog class="lb" data-lb aria-label="影片播放">
-  <div class="lb-bar mono"><span><span class="dot blink" style="margin-right:10px"></span>NOW PLAYING <span data-lb-no></span></span>
+  <div class="lb-bar mono"><span><span class="dot blink" style="margin-right:10px"></span><span data-lb-now>NOW PLAYING </span><span data-lb-no></span></span>
     <span class="lb-right"><span class="lb-nav"><button data-lb-prev aria-label="上一部" data-cursor="link">←</button><button data-lb-next aria-label="下一部" data-cursor="link">→</button></span><button class="lb-close mono" data-lb-close data-cursor="link">CLOSE <span aria-hidden="true">✕</span></button></span></div>
-  <div class="lb-frame"><iframe data-lb-iframe title="作品影片" allow="autoplay; encrypted-media; picture-in-picture; fullscreen"></iframe></div>
-  <div class="lb-meta"><div><h3 data-lb-title></h3><span class="sub mono" data-lb-sub></span></div><a class="mono u-line" data-lb-link href="https://www.youtube.com" target="_blank" rel="noopener">在 YouTube 開啟 ↗</a></div>
+  <div class="lb-frame"><iframe data-lb-iframe title="作品影片" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+  <div class="lb-meta"><div><h3 data-lb-title></h3><span class="sub mono" data-lb-sub></span></div><span class="lb-links"><a class="pill" data-lb-cta href="contact.html"><span data-tx="lb_cta">想拍類似的影片</span> <span class="arw" aria-hidden="true">→</span></a><a class="mono u-line" data-lb-link href="https://www.youtube.com" target="_blank" rel="noopener">在 YouTube 開啟 ↗</a></span></div>
 </dialog>
 <noscript><style>.loader,.curtain{display:none!important}body{overflow:auto}</style></noscript>
 <script>setTimeout(function(){["[data-loader]","[data-curtain]"].forEach(function(s){var l=document.querySelector(s);if(l)l.style.display="none"});document.body.classList.remove("is-loading")},8000);</script>
@@ -1218,7 +1253,7 @@ const featured = (home, cats) => {
 const cleanTitle = (s) => String(s || "")
   .replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu, "")
   .replace(/#/g, " ").split(/[｜|]/)[0].replace(/\s+/g, " ").trim();
-const workItem = (w) => ({ id: ytId(w.link), title: cleanTitle(w.title), full: String(w.title || ""), client: w.client || "", cat: w.cat || "", catEn: w.catEn || CAT_EN[w.cat] || w.cat || "", img: thumb(w, "maxresdefault"), img2: thumb(w, "hqdefault"), link: w.link });
+const workItem = (w) => ({ id: ytId(w.link), title: cleanTitle(w.title), full: String(w.title || ""), client: w.client || "", cat: w.cat || "", catEn: w.catEn || CAT_EN[w.cat] || w.cat || "", img: thumb(w, "maxresdefault"), img2: thumb(w, "hqdefault"), link: w.link, vertical: /\/shorts\//.test(w.link || "") });
 
 async function loadModules() {
   if (!location.protocol.startsWith("http")) return;
@@ -1280,7 +1315,8 @@ function initTransitions() {
     if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0 || a.target === "_blank" || a.hasAttribute("download")) return;
     const url = new URL(a.href, location.href);
     if (url.origin !== location.origin || !/\.html$|\/$/.test(url.pathname)) return;
-    if (url.pathname === location.pathname) {
+    const same = (s) => s.replace(/(index)?\.html$/, "").replace(/\/$/, "");
+    if (same(url.pathname) === same(location.pathname) && url.search === location.search) {
       if (url.hash) return; // 同頁錨點交給各頁處理
       e.preventDefault(); return;
     }
@@ -1415,6 +1451,8 @@ function initPlayer() {
     $("[data-lb-sub]").textContent = [w.client, w.catEn].filter(Boolean).join(" · ");
     $("[data-lb-no]").textContent = `${pad(PL.i + 1)} / ${pad(PL.list.length)}`;
     $("[data-lb-link]").href = "https://www.youtube.com/watch?v=" + w.id;
+    $("[data-lb-cta]").href = "contact.html?ref=" + encodeURIComponent(w.title);
+    lb.classList.toggle("vertical", !!w.vertical);
     $("[data-lb-prev]").disabled = PL.i <= 0; $("[data-lb-next]").disabled = PL.i >= PL.list.length - 1;
     if (PAGE === "works" && history.replaceState) history.replaceState(null, "", "#" + w.id);
   };
@@ -1429,6 +1467,7 @@ function initPlayer() {
   $("[data-lb-next]").addEventListener("click", () => { if (PL.i < PL.list.length - 1) { PL.i++; show(); } });
   lb.addEventListener("keydown", (e) => { if (e.key === "ArrowRight") $("[data-lb-next]").click(); if (e.key === "ArrowLeft") $("[data-lb-prev]").click(); });
   $("[data-lb-close]").addEventListener("click", () => lb.close());
+  $("[data-lb-cta]").addEventListener("click", () => lb.close());
   lb.addEventListener("click", (e) => { if (e.target === lb) lb.close(); });
   lb.addEventListener("close", () => {
     ifr.src = "about:blank"; if (lenis) lenis.start();
@@ -1931,7 +1970,7 @@ const ABOUT = {
     $("[data-ab-facts]").innerHTML = facts.map(([n, l]) => `<div class="ab-fact"><b data-count="${n}">${n < 100 ? pad(n) : n}</b><span class="mono">${esc(l)}</span></div>`).join("");
 
     // 流程
-    const steps = (Array.isArray(a.process_list) && a.process_list.length ? a.process_list.map((p) => ({ title: p.step || p.title, description: p.content || p.description })) : h.services || []).filter((s) => s && s.title);
+    const steps = ((h.services || []).length ? h.services : (a.process_list || []).map((p) => ({ title: p.step || p.title, description: p.content || p.description }))).filter((s) => s && s.title);
     $("[data-ab-proc-label]").textContent = T("about_proc_label");
     $("[data-ab-proc-title]").innerHTML = lnHTML(lines(T("about_proc_title")));
     $("[data-ab-proc-text]").textContent = T("about_proc_text");
@@ -2036,14 +2075,15 @@ const CONTACT = {
     const chips = (name, arr, multi) => `<div class="chip-g" data-group="${name}" data-multi="${multi ? 1 : 0}" role="group">${arr.map((x) => `<button type="button" class="chip" aria-pressed="false" data-v="${esc(x)}">${esc(x)}</button>`).join("")}</div>`;
     const leg = (n, t, hint) => `<legend><span class="mono">${n}</span>${esc(t)}${hint ? `<small>${hint}</small>` : ""}</legend>`;
     $("[data-form]").innerHTML = `
-      <fieldset class="fs" data-rise>${leg("01", T("contact_q1").replace(/（可複選）/, ""), "MULTI")}${chips("type", LS("contact_types"), true)}</fieldset>
+      <fieldset class="fs" data-rise>${leg("01", T("contact_q1").replace(/（可複選）/, ""), "可複選")}${chips("type", LS("contact_types"), true)}</fieldset>
       <fieldset class="fs" data-rise>${leg("02", T("contact_q2"))}${chips("budget", LS("contact_budgets"), false)}</fieldset>
       <fieldset class="fs" data-rise>${leg("03", T("contact_q3"))}${chips("timeline", LS("contact_times"), false)}</fieldset>
       <fieldset class="fs" data-rise>${leg("04", T("contact_q4"))}
+        <input class="hp" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true">
         <div class="fields">
-          <div class="fld"><input id="f-name" name="name" required autocomplete="name" placeholder=" "><label for="f-name">${esc(T("contact_f_name"))}</label><span class="err">REQUIRED</span></div>
+          <div class="fld"><input id="f-name" aria-describedby="e-name" name="name" required autocomplete="name" placeholder=" "><label for="f-name">${esc(T("contact_f_name"))}</label><span class="err" id="e-name">請填寫姓名</span></div>
           <div class="fld"><input id="f-company" name="company" autocomplete="organization" placeholder=" "><label for="f-company">${esc(T("contact_f_company"))}</label></div>
-          <div class="fld"><input id="f-email" name="email" type="email" required autocomplete="email" placeholder=" "><label for="f-email">${esc(T("contact_f_email"))}</label><span class="err">CHECK EMAIL</span></div>
+          <div class="fld"><input id="f-email" aria-describedby="e-email" inputmode="email" name="email" type="email" required autocomplete="email" placeholder=" "><label for="f-email">${esc(T("contact_f_email"))}</label><span class="err" id="e-email">請確認 Email 格式</span></div>
           <div class="fld"><input id="f-phone" name="phone" type="tel" autocomplete="tel" placeholder=" "><label for="f-phone">${esc(T("contact_f_phone"))}</label></div>
           <div class="fld w"><textarea id="f-msg" name="message" rows="4" placeholder="${esc(T("contact_msg_ph"))}"></textarea><label for="f-msg">${esc(T("contact_f_msg"))}</label></div>
         </div>
@@ -2062,35 +2102,52 @@ const CONTACT = {
   clap() { const s = $("[data-slate-card]"); s.classList.add("clap"); setTimeout(() => s.classList.remove("clap"), 220); },
   ui() {
     const form = $("[data-form]"), c = this.c;
+    // 草稿：填到一半去看作品再回來，內容還在（只存在這個瀏覽器分頁）
+    const DK = "uprise-draft", FIELDS = ["name", "company", "email", "phone", "message"];
+    const saveDraft = () => { try { sessionStorage.setItem(DK, JSON.stringify({ f: Object.fromEntries(FIELDS.map((n) => [n, form[n].value])), c: $$('.chip[aria-pressed="true"]', form).map((x) => x.parentElement.dataset.group + "|" + x.dataset.v) })); } catch (err) { /* noop */ } };
+    try {
+      const d = JSON.parse(sessionStorage.getItem(DK) || "null");
+      if (d) { FIELDS.forEach((n) => { if (d.f && d.f[n]) form[n].value = d.f[n]; }); $$(".chip", form).forEach((x) => { if ((d.c || []).includes(x.parentElement.dataset.group + "|" + x.dataset.v)) x.setAttribute("aria-pressed", "true"); }); }
+    } catch (err) { /* noop */ }
+    // 從作品燈箱點「想拍類似的影片」進來：自動帶入參考作品
+    const ref = (new URLSearchParams(location.search).get("ref") || "").slice(0, 120);
+    if (ref && !form.message.value.includes(ref)) form.message.value = `參考作品：${ref}\n` + form.message.value;
+    this.slate(); if (ref) saveDraft();
     form.addEventListener("click", (e) => {
       const b = e.target.closest(".chip"); if (!b) return;
       const g = b.parentElement;
       if (g.dataset.multi === "1") b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") !== "true");
       else $$(".chip", g).forEach((x) => x.setAttribute("aria-pressed", x === b && x.getAttribute("aria-pressed") !== "true"));
-      this.slate(); this.clap();
+      this.slate(); this.clap(); saveDraft();
     });
-    form.addEventListener("input", (e) => { this.slate(); const fl = e.target.closest(".fld"); if (fl) fl.classList.remove("bad"); });
+    form.addEventListener("input", (e) => { this.slate(); saveDraft(); const fl = e.target.closest(".fld"); if (fl) { fl.classList.remove("bad"); e.target.removeAttribute("aria-invalid"); } });
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
       let bad = null;
-      ["name", "email"].forEach((n) => { const el = form[n]; const ok = el.value.trim() && el.checkValidity(); el.closest(".fld").classList.toggle("bad", !ok); if (!ok && !bad) bad = el; });
+      ["name", "email"].forEach((n) => { const el = form[n]; const ok = el.value.trim() && el.checkValidity(); el.closest(".fld").classList.toggle("bad", !ok); el.setAttribute("aria-invalid", String(!ok)); if (!ok && !bad) bad = el; });
       if (bad) { bad.focus(); return; }
       const fd = new FormData(form);
       const pick = (n) => $$(`[data-group="${n}"] .chip[aria-pressed="true"]`).map((x) => x.dataset.v).join("、");
       fd.set("專案類型", pick("type") || "—"); fd.set("預算範圍", pick("budget") || "—"); fd.set("預計上線", pick("timeline") || "—");
       fd.set("_subject", "影像製作需求｜" + (fd.get("company") || fd.get("name") || ""));
       const btn = $("[data-submit]"), msg = $("[data-msg]");
-      btn.disabled = true; msg.textContent = T("contact_sending"); this.clap();
+      btn.disabled = true; msg.classList.remove("error"); msg.textContent = T("contact_sending"); this.clap();
       let ok = false;
-      if (c.formspree_id) { try { const r = await fetch("https://formspree.io/f/" + c.formspree_id, { method: "POST", body: fd, headers: { Accept: "application/json" } }); ok = r.ok; } catch (err) { ok = false; } }
+      if (c.formspree_id) { try { const r = await fetch("https://formspree.io/f/" + c.formspree_id, { method: "POST", body: fd, headers: { Accept: "application/json" }, ...(window.AbortSignal && AbortSignal.timeout ? { signal: AbortSignal.timeout(20000) } : {}) }); ok = r.ok; } catch (err) { ok = false; } }
       if (!ok) {
         const body = [...fd.entries()].filter(([k]) => k[0] !== "_").map(([k, v]) => k + "：" + v).join("\n");
-        location.href = "mailto:" + (c.email || "uprisevideoproduction@gmail.com") + "?subject=" + encodeURIComponent(fd.get("_subject")) + "&body=" + encodeURIComponent(body);
+const mail = c.email || "uprisevideoproduction@gmail.com", tel = c.phone || "0937-672-279";
+        const href = "mailto:" + mail + "?subject=" + encodeURIComponent(fd.get("_subject")) + "&body=" + encodeURIComponent(body);
+        // 送出失敗：保留已填內容，讓客戶重試或改用其他方式
+        btn.disabled = false; msg.classList.add("error");
+        msg.innerHTML = `沒有送出成功，你填的內容都還在。請再按一次送出，或<a href="${esc(href)}">改用 Email 寄出</a>、來電 <a href="tel:${esc(tel.replace(/[^\d+]/g, ""))}">${esc(tel)}</a>。`;
+        return;
       }
+      try { sessionStorage.removeItem(DK); } catch (err) { /* noop */ }
       const box = $("[data-formbox]");
       box.innerHTML = `<div class="thanks" tabindex="-1"><span class="label mono"><span>${esc(T("contact_thanks_label"))}</span></span>
         <h2>${esc(T("contact_thanks_title").replace("{name}", fd.get("name")))}</h2>
-        <p>${esc(ok ? T("contact_thanks_ok") : T("contact_thanks_mail").replace("{email}", c.email || ""))}</p>
+        <p>${esc(T("contact_thanks_ok"))}</p>
         <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="pill solid" href="works.html" data-cursor="link">${esc(T("contact_after"))}</a><a class="pill" href="index.html" data-cursor="link">回到首頁</a></div></div>`;
       const th = $(".thanks", box); th.focus();
       if (MOTION) G.from(th.children, { opacity: 0, y: 30, duration: 1.2, stagger: .08, ease: "expo.out" });

@@ -14,6 +14,7 @@ export const COPY = [
   { group: "首頁", items: [
     ["home_est", "主視覺：成立年份", "EST. 2025"], ["home_scroll", "主視覺：滑動提示", "滑動進入"],
     ["home_reel_label", "影片段：小標", "SHOWREEL"], ["home_reel_title", "影片段：標題", "推手影像 作品精華"], ["home_reel_link", "影片段：連結", "看完整作品 →"],
+    ["home_cta", "主視覺：諮詢按鈕", "聊聊你的案子"], ["lb_cta", "影片視窗：諮詢按鈕", "想拍類似的影片"],
     ["home_sound_off", "聲音按鈕（關）", "SOUND OFF"], ["home_sound_on", "聲音按鈕（開）", "SOUND ON"],
     ["home_mani_label", "理念：小標", "01 / 我們相信"],
     ["home_sel_label", "精選作品：小標", "02 / 精選作品"], ["home_sel_title", "精選作品：大標", "Selected\nWorks"], ["home_sel_btn", "精選作品：按鈕（{n}=作品數）", "查看全部 {n} 部作品 →"], ["home_preview", "精選作品：預覽標籤", "PREVIEW"],
@@ -40,7 +41,7 @@ export const COPY = [
     ["contact_submit", "送出按鈕", "送出需求"], ["contact_note", "送出按鈕旁說明", "我們會在兩個工作天內回覆。"], ["contact_sending", "傳送中文字", "傳送中…"],
     ["contact_big", "頁尾大字", "推手影像"],
     ["contact_thanks_label", "送出後：小標", "● REC — 已收到"], ["contact_thanks_title", "送出後：大標（{name}=姓名）", "謝謝，{name}。\n我們很快聯絡你。"],
-    ["contact_thanks_ok", "送出成功說明", "需求已送出，我們會盡快回覆。"], ["contact_thanks_mail", "改用郵件說明（{email}=信箱）", "已開啟你的郵件程式；若沒有自動開啟，請直接寄信至 {email}。"],
+    ["contact_thanks_ok", "送出成功說明", "需求已送出，我們會盡快回覆。"],
     ["contact_after", "送出後按鈕", "先看看作品 →"]
   ] }
 ];

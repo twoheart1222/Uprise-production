@@ -95,11 +95,19 @@ function previewData(name) {
 }
 
 let loaderP = null;
+// 同一次瀏覽內換頁時沿用 5 分鐘內的資料，換頁不必再等資料庫；重新整理一律抓最新
+const CACHE_MS = 5 * 60 * 1000, cacheKey = (name) => "uprise-page-" + name;
+const isReload = () => { try { return performance.getEntriesByType("navigation")[0].type === "reload"; } catch (e) { return false; } };
+const fromCache = (name) => { try { if (isReload()) return null; const c = JSON.parse(sessionStorage.getItem(cacheKey(name)) || "null"); return c && Date.now() - c.t < CACHE_MS ? c.d : null; } catch (e) { return null; } };
+const toCache = (name, d) => { try { sessionStorage.setItem(cacheKey(name), JSON.stringify({ t: Date.now(), d })); } catch (e) { /* 空間不足就不快取 */ } };
 async function remote(name) {
+  const hit = fromCache(name); if (hit) return hit;
   try {
     loaderP = loaderP || import("../firebase-frontend-loader.js");
     const m = await loaderP;
-    return await m.loadFirebasePage(name);
+    const d = await m.loadFirebasePage(name);
+    if (d) toCache(name, d);
+    return d;
   } catch (e) { console.warn("[uprise] Firestore unavailable, using defaults", e); return null; }
 }
 

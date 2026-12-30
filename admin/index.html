@@ -7,6 +7,7 @@
 <meta http-equiv="Pragma" content="no-cache"/>
 <meta http-equiv="Expires" content="0"/>
 <title>推手影像後台 CMS</title>
+<meta name="robots" content="noindex, nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&family=Italiana&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -332,6 +333,53 @@ body.is-sorting iframe { pointer-events: none; }
 .feat-opt:hover, .feat-opt:focus-visible { border-color: var(--accent); outline: none; }
 .feat-opt[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
 .feat-opt.full { opacity: .4; }
+
+/* ===== 後台 v3（2026-12-30） ===== */
+.legacy { display: none !important; } /* 舊版欄位：新版前台不讀取，資料仍保留 */
+.topbar-actions { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.dirty-note { color: var(--accent2); font-size: .8rem; }
+.nav-item.dirty::after { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); margin-left: auto; }
+.btn-save, .btn-add { white-space: nowrap; }
+.list-header { gap: 12px; }
+.sort-head { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.dash-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.check-list { display: flex; flex-direction: column; gap: 8px; font-size: .86rem; line-height: 1.6; }
+.check-list button { all: unset; cursor: pointer; padding: 10px 14px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface2); }
+.check-list button:hover, .check-list button:focus-visible { border-color: var(--accent); }
+.check-ok { color: var(--success); }
+.work-text small.feat-warn { white-space: normal; }
+@media (max-width: 900px) {
+  body { height: 100dvh; }
+  #app { flex-direction: column; height: 100dvh; }
+  #sidebar { width: 100%; flex-direction: row; align-items: center; border-right: 0; border-bottom: 1px solid var(--border); overflow-x: auto; scrollbar-width: none; }
+  .sidebar-brand, .nav-label, .user-info { display: none; }
+  .nav-section { display: flex; gap: 4px; padding: 8px; }
+  .nav-item { flex: none; margin: 0; min-height: 42px; }
+  .nav-item.dirty::after { margin-left: 2px; }
+  .sidebar-footer { margin: 0; padding: 8px; border: 0; }
+  .btn-logout { margin: 0; white-space: nowrap; min-height: 42px; padding: 0 12px; }
+  #main { min-height: 0; }
+  #preview-pane { display: none; }
+  .topbar { padding: 12px 16px; }
+  .dirty-note { display: none; }
+  .panel { padding: 16px; gap: 16px; }
+  .card { padding: 16px; }
+  .field-row, .stats-grid { grid-template-columns: 1fr 1fr; }
+  .field-row { grid-template-columns: 1fr; }
+  .field input, .field textarea, .field select, .feat-search, .category-name input { font-size: 16px; }
+  .btn-icon { width: 40px; height: 40px; }
+  .work-row { flex-wrap: wrap; gap: 8px; }
+  .work-row .work-no { display: none; }
+  .work-text { flex: 1 1 120px; }
+  .work-row .list-item-actions { width: 100%; justify-content: flex-end; }
+  .work-form { padding-left: 4px; }
+  .drag-handle { width: 40px; min-height: 44px; }
+  .feat-picked { grid-template-columns: 1fr 1fr; }
+  .works-card .list-header { flex-wrap: wrap; }
+  .category-name { flex-wrap: wrap; }
+  #toast { left: 16px; right: 16px; bottom: 16px; }
+  .login-card { min-width: 0; padding: 32px 24px; }
+}
 </style>
 </head>
 <body>
@@ -365,7 +413,7 @@ body.is-sorting iframe { pointer-events: none; }
       <div class="nav-item" data-panel="home"><i class="fas fa-home"></i> 首頁</div>
       <div class="nav-item" data-panel="works"><i class="fas fa-film"></i> 作品</div>
       <div class="nav-item" data-panel="team"><i class="fas fa-users"></i> 團隊</div>
-      <div class="nav-item" data-panel="member"><i class="fas fa-id-card"></i> 成員頁</div>
+      <div class="nav-item legacy" data-panel="member"><i class="fas fa-id-card"></i> 成員頁</div>
       <div class="nav-item" data-panel="about"><i class="fas fa-circle-info"></i> 關於</div>
       <div class="nav-item" data-panel="contact"><i class="fas fa-envelope"></i> 聯絡</div>
       <div class="nav-item" data-panel="site"><i class="fas fa-font"></i> 網站文字</div>
@@ -382,9 +430,10 @@ body.is-sorting iframe { pointer-events: none; }
   <div id="main">
     <div class="topbar">
       <div class="page-title" id="page-title">總覽</div>
-      <button class="btn-save" id="btn-save" style="display:none" onclick="saveCurrentPanel()">
+      <div class="topbar-actions"><span class="dirty-note" id="dirty-note" role="status"></span>
+      <button class="btn-save" id="btn-save" onclick="saveCurrentPanel()" title="Ctrl / ⌘ + S">
         <i class="fas fa-save"></i> 儲存變更
-      </button>
+      </button></div>
     </div>
 
     <div class="panel active" id="panel-dashboard">
@@ -399,8 +448,21 @@ body.is-sorting iframe { pointer-events: none; }
         <p style="color:var(--muted);font-size:0.88rem;line-height:1.8">
           歡迎使用推手影像網站後台。<br>
           左側可以切換各頁內容，右側會用目前草稿即時預覽前台畫面。<br>
-          點擊 <strong style="color:var(--accent2)">儲存變更</strong> 後，內容會同步到 Firebase 與正式前台。
+          點擊 <strong style="color:var(--accent2)">儲存變更</strong>（或按 Ctrl / ⌘ + S）會一次儲存所有頁面的修改，並更新正式前台。
         </p>
+      </div>
+      <div class="card">
+        <div class="card-title">內容檢查</div>
+        <div class="check-list" id="content-check"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">備份與還原</div>
+        <p style="color:var(--muted);font-size:0.88rem;line-height:1.8">大改之前先下載一份備份。還原後會先變成草稿，確認沒問題再按「儲存變更」才會更新正式網站。圖片與影片只備份網址。</p>
+        <div class="dash-actions">
+          <button class="btn-add" onclick="downloadBackup()"><i class="fas fa-download"></i> 下載備份</button>
+          <button class="btn-add" onclick="document.getElementById('restore-file').click()"><i class="fas fa-upload"></i> 從備份還原</button>
+          <input type="file" id="restore-file" accept="application/json,.json" hidden onchange="restoreBackup(this)">
+        </div>
       </div>
     </div>
 
@@ -408,7 +470,7 @@ body.is-sorting iframe { pointer-events: none; }
       <div class="card">
         <div class="card-title">首頁設定</div>
         <div class="field"><label>主視覺文字</label><input type="text" id="home-hero_text" placeholder="輸入首頁主標"></div>
-        <div class="field"><label>Logo 網址 / 上傳</label><input type="text" id="home-logo" placeholder="https://..."><input type="file" accept="image/*" onchange="uploadHomeAsset(this,'logo','images')" style="margin-top:8px"><div class="upload-status" data-upload-status="home-logo"></div><div class="field-hint">可直接上傳到 Firebase Storage。</div></div>
+        <div class="field legacy"><label>Logo 網址 / 上傳</label><input type="text" id="home-logo" placeholder="https://..."><input type="file" accept="image/*" onchange="uploadHomeAsset(this,'logo','images')" style="margin-top:8px"><div class="upload-status" data-upload-status="home-logo"></div><div class="field-hint">可直接上傳到 Firebase Storage。</div></div>
         <div class="field"><label>電腦版主視覺影片（橫式 16:9）</label><input type="text" id="home-hero_video" placeholder="上傳後自動填入，或貼上影片網址"><input type="file" accept="video/mp4,video/webm,video/quicktime" onchange="uploadHomeVideo(this,'hero_video')" style="margin-top:8px"><div class="upload-status" data-upload-status="home-hero_video"></div><div class="field-hint">請上傳 MP4（H.264）。建議 1920×1080、20–40 秒、50MB 以內，不需要聲音可先去除音軌。</div></div>
         <div class="field"><label>Cloudinary upload preset（建議填寫）</label><input type="text" id="home-cloudinary_preset" placeholder="例如：uprise_unsigned"><div class="field-hint">填了之後影片會上傳到你的 Cloudinary（dfnfcyglu），速度快、會自動轉成各裝置可播放的格式，也能上傳 .mov。建立方式：Cloudinary 後台 → Settings → Upload → Add upload preset → Signing mode 選「Unsigned」→ 儲存後把名稱貼在這裡。留白則改用 Firebase Storage。</div></div>
         <div class="field"><label>手機版主視覺影片網址</label><input type="text" id="home-hero_video_mobile" placeholder="選填，建議 9:16 直式影片"><input type="file" accept="video/mp4,video/webm,video/quicktime" onchange="uploadHomeVideo(this,'hero_video_mobile')" style="margin-top:8px"><div class="upload-status" data-upload-status="home-hero_video_mobile"></div><div class="field-hint">建議比例：直式 9:16。</div></div>
@@ -416,8 +478,8 @@ body.is-sorting iframe { pointer-events: none; }
       <div class="card">
         <div class="card-title">首頁版面文字（新版網站）</div>
         <div class="field-hint" style="margin-bottom:10px">所有多行文字欄位按 Enter 換行，前台會照著換行顯示。</div>
-        <div class="field-row">
-          <div class="field"><label>主視覺大字</label><input type="text" id="home-hero_word" placeholder="推手"><div class="field-hint">影片會在這幾個字裡播放，建議 2–4 個字。</div></div>
+        <div>
+          <div class="field legacy"><label>主視覺大字</label><input type="text" id="home-hero_word" placeholder="推手"><div class="field-hint">影片會在這幾個字裡播放，建議 2–4 個字。</div></div>
           <div class="field"><label>主視覺短介紹</label><textarea id="home-intro" style="min-height:70px" placeholder="電影級影像製作。從策劃、拍攝到後期…"></textarea></div>
         </div>
         <div class="field"><label>理念標語</label><textarea id="home-manifesto" placeholder="影像不只是紀錄，而是能被感受、被記住、被分享的故事。"></textarea></div>
@@ -445,7 +507,7 @@ body.is-sorting iframe { pointer-events: none; }
     </div>
 
     <div class="panel" id="panel-works">
-      <div class="card">
+      <div class="card legacy">
         <div class="card-title">作品頁設定</div>
         <div class="field-row">
           <div class="field"><label>標題</label><input type="text" id="works-title" placeholder="作品集"></div>
@@ -465,14 +527,14 @@ body.is-sorting iframe { pointer-events: none; }
     </div>
 
     <div class="panel" id="panel-team">
-      <div class="card">
+      <div class="card legacy">
         <div class="card-title">團隊頁設定</div>
         <div class="field-row">
           <div class="field"><label>標題</label><input type="text" id="team-title" placeholder="專業團隊"></div>
           <div class="field"><label>副標</label><input type="text" id="team-subtitle" placeholder="團隊頁簡短介紹"></div>
         </div>
       </div>
-      <div class="card">
+      <div class="card legacy">
         <div class="card-title">團隊 / 成員字體設定</div>
         <div class="field-row">
           <div class="field">
@@ -589,7 +651,7 @@ body.is-sorting iframe { pointer-events: none; }
           <div class="field"><label>Email</label><input type="text" id="contact-email" placeholder="contact@uprise.com"></div>
           <div class="field"><label>電話</label><input type="text" id="contact-phone" placeholder="+886..."></div>
         </div>
-        <div class="field"><label>Formspree ID</label><input type="text" id="contact-formspree_id" placeholder="movbylbl"><div class="field-hint">Enter the Formspree form ID, for example movbylbl.</div></div>
+        <div class="field"><label>Formspree ID</label><input type="text" id="contact-formspree_id" placeholder="movbylbl"><div class="field-hint">聯絡表單的收件設定，例如 movbylbl。清空的話表單會無法送出。</div></div>
       </div>
     </div>
   </div>
@@ -597,8 +659,8 @@ body.is-sorting iframe { pointer-events: none; }
   <aside id="preview-pane">
     <div class="preview-toolbar">
       <div>
-        <div class="preview-title">Live Preview</div>
-        <div class="preview-hint">Shows the front-end page with current draft data.</div>
+        <div class="preview-title">即時預覽</div>
+        <div class="preview-hint">顯示目前草稿，尚未儲存的內容也看得到</div>
       </div>
       <div class="preview-actions">
         <button type="button" onclick="togglePreviewDevice()" title="Toggle mobile preview"><i class="fas fa-mobile-screen"></i></button>
@@ -714,19 +776,57 @@ window.data = {
   contact: { title:'', subtitle:'', address:'', email:'', phone:'', formspree_id:'' }
 };
 
+// ===== 未儲存偵測：比對「現在的草稿」與「上次儲存的內容」 =====
+const DOCS = ['home','works','team','about','contact','site'];
+const DOC_NAMES = { home:'首頁', works:'作品', team:'團隊', about:'關於', contact:'聯絡', site:'網站文字' };
+let dataLoaded = false;
+const savedSig = {};
+function compact(v) { // 空字串、空陣列與沒填視為相同，鍵的順序不影響比對
+  if (Array.isArray(v)) { const a = v.map(compact).filter(x => x !== undefined); return a.length ? a : undefined; }
+  if (v && typeof v === 'object') { const o = {}; Object.keys(v).sort().forEach(k => { const x = compact(v[k]); if (x !== undefined) o[k] = x; }); return Object.keys(o).length ? o : undefined; }
+  if (v === '' || v == null) return undefined;
+  return String(v).replace(/\r/g, '');
+}
+const sigOf = page => JSON.stringify(compact(window.data[page])) || '';
+function markSaved(page) { savedSig[page] = sigOf(page); updateDirty(); }
+function dirtyDocs() { return dataLoaded ? DOCS.filter(page => savedSig[page] !== sigOf(page)) : []; }
+function updateDirty() {
+  const list = dirtyDocs();
+  document.getElementById('dirty-note').textContent = list.length ? '尚未儲存：' + list.map(p => DOC_NAMES[p]).join('、') : '';
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.toggle('dirty', list.includes(n.dataset.panel)));
+  return list;
+}
+addEventListener('beforeunload', event => {
+  collectCurrentPanelDraft();
+  if (dirtyDocs().length) { event.preventDefault(); event.returnValue = ''; }
+});
+// 後台沒設定過服務項目時，前台顯示內建 4 項；這裡帶入同樣內容，才能直接修改
+function seedServices() {
+  const h = window.data.home;
+  if (!Array.isArray(h.behind_the_scenes)) h.behind_the_scenes = [];
+  if (Array.isArray(h.services) && h.services.length) return;
+  h.services = [
+    { title: '需求溝通', description: '深入了解品牌理念、目標受眾與預期成效，量身打造影像策略。' },
+    { title: '創意發想', description: '提供獨特的視覺觀點與腳本提案，將抽象概念轉化為具體畫面。' },
+    { title: '專業拍攝', description: '運用電影級攝影機與燈光設備，由資深團隊執行高規格拍攝，含 FPV 與空拍。' },
+    { title: '後期製作', description: '精細剪輯、調色、特效與音效設計，賦予影像最終的生命力。' }
+  ];
+}
+
 async function loadAllData() {
-  showToast('Loading data...', 'loading');
+  showToast('讀取資料中…', 'loading');
   try {
-    for (const page of ['home','works','team','about','contact','site']) {
-      const snap = await getDoc(doc(db,'pages',page));
-      if (snap.exists()) window.data[page] = stripVolatileImageUrls(snap.data());
-    }
+    const snaps = await Promise.all(DOCS.map(page => getDoc(doc(db,'pages',page))));
+    snaps.forEach((snap, i) => { if (snap.exists()) window.data[DOCS[i]] = { ...window.data[DOCS[i]], ...stripVolatileImageUrls(snap.data()) }; });
+    seedServices();
     rememberSavedWorks();
     renderAll();
+    DOCS.forEach(markSaved);
+    dataLoaded = true;
     updateStats();
     syncPreviewCache();
-    showToast('Data loaded');
-  } catch(e) { showToast('Load failed: '+e.message,'error'); }
+    showToast('資料已載入');
+  } catch(e) { showToast('讀取失敗，為避免蓋掉線上內容已停用儲存，請重新整理。'+e.message,'error'); }
 }
 
 function renderAll() { renderHome(); renderWorks(); renderTeam(); renderAbout(); renderContact(); renderSite(); }
@@ -765,12 +865,13 @@ function schedulePreviewRefresh() {
   syncPreviewCache();
   clearTimeout(previewRefreshTimer);
   previewRefreshTimer = setTimeout(() => refreshPreview(), 450);
+  updateDirty();
 }
 
 function collectCurrentPanelDraft(panel = window.currentPanel) {
   if (!window.data) return;
   if (panel === 'home') {
-    ['hero_text','logo','hero_video','hero_video_mobile'].forEach(k => {
+    ['hero_text','logo','hero_video','hero_video_mobile','hero_word','intro','manifesto','cloudinary_preset'].forEach(k => {
       const el = document.getElementById('home-' + k);
       if (el) window.data.home[k] = el.value;
     });
@@ -792,7 +893,7 @@ function collectCurrentPanelDraft(panel = window.currentPanel) {
     if (typeof collectTeamStyleFromFields === 'function') collectTeamStyleFromFields('member');
   }
   if (panel === 'about') {
-    ['title','subtitle','body'].forEach(k => {
+    ['title','subtitle','body','headline'].forEach(k => {
       const el = document.getElementById('about-' + k);
       if (el) window.data.about[k] = el.value;
     });
@@ -913,16 +1014,8 @@ async function uploadFileToStorage(file, folder='images') {
 async function persistTeamMemberImage(index, url) {
   if (!url || url.startsWith('blob:')) throw new Error('圖片網址無效。');
   const teamRef = doc(db, 'pages', 'team');
-  const snap = await getDoc(teamRef);
-  const latestTeam = stripVolatileImageUrls(snap.exists() ? snap.data() : window.data.team) || {};
-  latestTeam.members = Array.isArray(latestTeam.members) ? latestTeam.members : [];
-  const localMember = (window.data.team.members || [])[index] || {};
-  latestTeam.members[index] = {
-    ...(latestTeam.members[index] || {}),
-    ...localMember,
-    avatar: url,
-    image: url
-  };
+  const latestTeam = stripVolatileImageUrls(window.data.team);
+  latestTeam.members[index] = { ...latestTeam.members[index], avatar: url, image: url };
   await setDoc(teamRef, latestTeam);
 
   const verifySnap = await getDoc(teamRef);
@@ -932,7 +1025,7 @@ async function persistTeamMemberImage(index, url) {
   if (savedUrl !== url) {
     throw new Error(`Firebase saved a different URL: ${savedUrl || 'empty'}`);
   }
-  window.data.team = verifiedTeam;
+  markSaved('team');
   return verifiedTeam;
 }
 
@@ -940,8 +1033,8 @@ window.uploadHomeAsset = async (input, key, folder='images') => {
   const file = input.files && input.files[0];
   if (!file) return;
   const localUrl = URL.createObjectURL(file);
-  showToast('Uploading...', 'loading');
-  setUploadStatus(`home-${key}`, 'Uploading...');
+  showToast('上傳中…', 'loading');
+  setUploadStatus(`home-${key}`, '上傳中…');
   try {
     const el = document.getElementById('home-'+key);
     showImmediateImage(localUrl, [`#home-${key}-preview`]);
@@ -952,15 +1045,15 @@ window.uploadHomeAsset = async (input, key, folder='images') => {
     syncPreviewCache();
     refreshPreview();
     try {
-      await setDoc(doc(db,'pages','home'), window.data.home);
+      await setDoc(doc(db,'pages','home'), window.data.home); markSaved('home');
       setUploadStatus(`home-${key}`, '已儲存到 Firebase');
-      showToast('Upload complete');
+      showToast('上傳完成');
     } catch(saveError) {
-      setUploadStatus(`home-${key}`, 'Preview ready, Firebase save failed');
+      setUploadStatus(`home-${key}`, '預覽已更新，但儲存失敗');
       showToast('Firebase 儲存失敗：'+saveError.message, 'error');
     }
   } catch(e) {
-    setUploadStatus(`home-${key}`, 'Upload failed');
+    setUploadStatus(`home-${key}`, '上傳失敗');
     showToast('上傳失敗：'+e.message,'error');
   }
   input.value = '';
@@ -1031,7 +1124,7 @@ window.uploadHomeVideo = async (input, key) => {
     if (preset) window.data.home.cloudinary_preset = preset;
     const el = document.getElementById('home-' + key); if (el) el.value = url;
     status('儲存中…');
-    await setDoc(doc(db, 'pages', 'home'), stripVolatileImageUrls(window.data.home));
+    await setDoc(doc(db, 'pages', 'home'), stripVolatileImageUrls(window.data.home)); markSaved('home');
     status('已上傳並儲存，前台已更新 ✓');
     showToast('影片上傳完成');
     syncPreviewCache(); refreshPreview();
@@ -1047,8 +1140,8 @@ window.uploadBtsImage = async (input, index) => {
   const file = input.files && input.files[0];
   if (!file) return;
   const localUrl = URL.createObjectURL(file);
-  showToast('Uploading...', 'loading');
-  setUploadStatus(`bts-${index}`, 'Uploading...');
+  showToast('上傳中…', 'loading');
+  setUploadStatus(`bts-${index}`, '上傳中…');
   try {
     const url = await uploadFileToStorage(file, 'bts');
     window.data.home.behind_the_scenes[index].image = url;
@@ -1056,15 +1149,15 @@ window.uploadBtsImage = async (input, index) => {
     syncPreviewCache();
     refreshPreview();
     try {
-      await setDoc(doc(db,'pages','home'), window.data.home);
+      await setDoc(doc(db,'pages','home'), window.data.home); markSaved('home');
       setUploadStatus(`bts-${index}`, '已儲存到 Firebase');
-      showToast('Upload complete');
+      showToast('上傳完成');
     } catch(saveError) {
-      setUploadStatus(`bts-${index}`, 'Preview ready, Firebase save failed');
+      setUploadStatus(`bts-${index}`, '預覽已更新，但儲存失敗');
       showToast('Firebase 儲存失敗：'+saveError.message, 'error');
     }
   } catch(e) {
-    setUploadStatus(`bts-${index}`, 'Upload failed');
+    setUploadStatus(`bts-${index}`, '上傳失敗');
     showToast('上傳失敗：'+e.message,'error');
   }
   input.value = '';
@@ -1093,8 +1186,7 @@ window.uploadMemberAvatar = async (input, index) => {
     syncPreviewCache();
     refreshPreview();
     try {
-      const verifiedTeam = await persistTeamMemberImage(index, url);
-      window.data.team = verifiedTeam;
+      await persistTeamMemberImage(index, url);
       renderMembers();
       renderMemberPageList();
       syncPreviewCache();
@@ -1282,6 +1374,7 @@ function featuredLibrary() {
 function setFeatured(links) {
   window.data.home.featured = links;
   renderFeatured();
+  previewJump = '#works';
   schedulePreviewRefresh();
 }
 function renderFeatured() {
@@ -1333,6 +1426,17 @@ document.getElementById('featured-card').addEventListener('click', event => {
 });
 document.getElementById('feat-search').addEventListener('input', event => { event.stopPropagation(); renderFeatured(); });
 
+const homeSortables = {};
+function sortHomeList(elId, key) {
+  if (homeSortables[elId]) homeSortables[elId].destroy();
+  homeSortables[elId] = makeSortable(document.getElementById(elId), { handle: '.drag-handle', draggable: '.list-item', onDrop: evt => {
+    if (evt.oldDraggableIndex === evt.newDraggableIndex) return;
+    const list = window.data.home[key], [x] = list.splice(evt.oldDraggableIndex, 1);
+    list.splice(evt.newDraggableIndex, 0, x);
+    key === 'services' ? renderServices() : renderBts();
+    schedulePreviewRefresh();
+  } });
+}
 // 服務項目同時用於：首頁「我們做什麼」與關於頁「製作流程」
 window.renderServices = () => {
   const items = window.data.home.services || [];
@@ -1341,19 +1445,20 @@ window.renderServices = () => {
     : items.map((s,i) => `
     <div class="list-item">
       <div class="list-item-header">
-        <span class="list-item-title">${s.title || '未命名服務'}</span>
+        <div class="sort-head"><span class="drag-handle" title="拖曳排序"><i class="fas fa-grip-vertical"></i></span><span class="list-item-title">${escHtml(s.title || '未命名服務')}</span></div>
         <div class="list-item-actions">
           <button class="btn-icon" onclick="moveArr('home','services',${i},-1);renderServices()" title="上移"><i class="fas fa-chevron-up"></i></button>
           <button class="btn-icon" onclick="moveArr('home','services',${i},1);renderServices()" title="下移"><i class="fas fa-chevron-down"></i></button>
           <button class="btn-icon danger" onclick="window.data.home.services.splice(${i},1);renderServices()"><i class="fas fa-trash"></i></button>
         </div>
       </div>
-      <div class="field-row">
-        <div class="field"><label>標題</label><input value="${s.title||''}" oninput="window.data.home.services[${i}].title=this.value"></div>
-        <div class="field"><label>FontAwesome 圖示</label><input value="${s.iconClass||''}" placeholder="fa-solid fa-video" oninput="window.data.home.services[${i}].iconClass=this.value"></div>
+      <div>
+        <div class="field"><label>標題</label><input value="${escHtml(s.title||'')}" oninput="window.data.home.services[${i}].title=this.value"></div>
+        <div class="field legacy"><label>FontAwesome 圖示</label><input value="${escHtml(s.iconClass||'')}" placeholder="fa-solid fa-video" oninput="window.data.home.services[${i}].iconClass=this.value"></div>
       </div>
-      <div class="field"><label>描述</label><textarea oninput="window.data.home.services[${i}].description=this.value">${s.description||''}</textarea></div>
+      <div class="field"><label>描述</label><textarea oninput="window.data.home.services[${i}].description=this.value">${escHtml(s.description || '')}</textarea></div>
     </div>`).join('');
+  sortHomeList('services-list', 'services');
 };
 window.addService = () => { window.data.home.services.push({title:'',description:'',iconClass:''}); renderServices(); };
 
@@ -1364,15 +1469,16 @@ window.renderBts = () => {
     : items.map((b,i) => `
     <div class="list-item">
       <div class="list-item-header">
-        <span class="list-item-title">幕後照片 ${i + 1}</span>
+        <div class="sort-head"><span class="drag-handle" title="拖曳排序"><i class="fas fa-grip-vertical"></i></span><span class="list-item-title">幕後照片 ${i + 1}</span></div>
         <button class="btn-icon danger" onclick="window.data.home.behind_the_scenes.splice(${i},1);renderBts()"><i class="fas fa-trash"></i></button>
       </div>
       <div class="field-row">
-        <div class="field"><label>圖片</label><input value="${b.image||''}" oninput="window.data.home.behind_the_scenes[${i}].image=this.value"><input type="file" accept="image/*" onchange="uploadBtsImage(this,${i})" style="margin-top:8px"><div class="upload-status" data-upload-status="bts-${i}"></div></div>
-        <div class="field"><label>說明文字</label><input value="${b.caption||''}" oninput="window.data.home.behind_the_scenes[${i}].caption=this.value"></div>
+        <div class="field"><label>圖片</label><input value="${escHtml(b.image||'')}" oninput="window.data.home.behind_the_scenes[${i}].image=this.value"><input type="file" accept="image/*" onchange="uploadBtsImage(this,${i})" style="margin-top:8px"><div class="upload-status" data-upload-status="bts-${i}"></div></div>
+        <div class="field"><label>說明文字</label><input value="${escHtml(b.caption||'')}" oninput="window.data.home.behind_the_scenes[${i}].caption=this.value"></div>
       </div>
       ${b.image?`<img class="img-preview" src="${b.image}" onerror="this.style.display='none'">`:''}
     </div>`).join('');
+  sortHomeList('bts-list', 'behind_the_scenes');
 };
 window.addBts = () => { window.data.home.behind_the_scenes.push({image:'',caption:''}); renderBts(); };
 
@@ -1398,12 +1504,12 @@ function renderWorks() {
     <div class="card works-card">
       <div class="card-title">
         <div class="list-header">
-          <div class="category-name"><i class="fas fa-folder"></i><input value="${category.name || ''}" placeholder="分類名稱" oninput="window.data.works.portfolio_categories[${categoryIndex}].name=this.value;schedulePreviewRefresh()"><input value="${category.en || ''}" placeholder="英文標籤（例：BRAND）" style="max-width:170px" oninput="window.data.works.portfolio_categories[${categoryIndex}].en=this.value;schedulePreviewRefresh()"></div>
+          <div class="category-name"><i class="fas fa-folder"></i><input value="${escHtml(category.name || '')}" placeholder="分類名稱" oninput="window.data.works.portfolio_categories[${categoryIndex}].name=this.value;schedulePreviewRefresh()"><input value="${escHtml(category.en || '')}" placeholder="英文標籤（例：BRAND）" style="max-width:170px" oninput="window.data.works.portfolio_categories[${categoryIndex}].en=this.value;schedulePreviewRefresh()"></div>
           <div class="list-item-actions">
             <button class="btn-icon" onclick="moveWorkCategory(${categoryIndex},-1)" title="上移"><i class="fas fa-chevron-up"></i></button>
             <button class="btn-icon" onclick="moveWorkCategory(${categoryIndex},1)" title="下移"><i class="fas fa-chevron-down"></i></button>
             <button class="btn-add" onclick="addWork(${categoryIndex})"><i class="fas fa-plus"></i> 新增作品</button>
-            <button class="btn-icon danger" onclick="removeWorkCategory(${categoryIndex})" title="Delete category"><i class="fas fa-trash"></i></button>
+            <button class="btn-icon danger" onclick="removeWorkCategory(${categoryIndex})" title="刪除分類" data-own-confirm><i class="fas fa-trash"></i></button>
           </div>
         </div>
       </div>
@@ -1415,6 +1521,7 @@ function renderWorks() {
     group: 'works', handle: '.drag-handle', draggable: '.work-item', onDrop: dropWork
   }));
 }
+const workNote = w => w.link && !videoId(w.link) ? '<small class="feat-warn">YouTube 連結無法辨識，請確認網址</small>' : `<small>${escHtml(w.client)}</small>`;
 let workSortables = [];
 const openWorks = new WeakSet(); // 目前展開編輯的作品
 function dropWork(evt) {
@@ -1437,7 +1544,7 @@ window.editWork = (input, categoryIndex, i, key) => {
   w[key] = input.value;
   const row = input.closest('.work-item');
   row.querySelector('.list-item-title').textContent = w.title || '未命名作品';
-  row.querySelector('.work-text small').textContent = w.client || '';
+  row.querySelector('.work-text small').outerHTML = workNote(w);
   if (key === 'link' || key === 'image') row.querySelector('.work-thumb').innerHTML = thumbImg(w);
   schedulePreviewRefresh();
 };
@@ -1451,7 +1558,7 @@ window.renderWorkList = categoryIndex => {
         <span class="drag-handle" title="拖曳排序"><i class="fas fa-grip-vertical"></i></span>
         <span class="work-no">${i + 1}</span>
         <div class="work-thumb">${thumbImg(w)}</div>
-        <div class="work-text" onclick="toggleWork(${categoryIndex},${i})"><div class="list-item-title">${escHtml(w.title || '未命名作品')}</div><small>${escHtml(w.client)}</small></div>
+        <div class="work-text" onclick="toggleWork(${categoryIndex},${i})"><div class="list-item-title">${escHtml(w.title || '未命名作品')}</div>${workNote(w)}</div>
         <div class="list-item-actions">
           <button class="btn-icon btn-edit" onclick="toggleWork(${categoryIndex},${i})" title="編輯" aria-label="編輯"><i class="fas fa-pen"></i></button>
           <button class="btn-icon" onclick="moveCategoryItem(${categoryIndex},${i},-1)" title="上移" aria-label="上移"><i class="fas fa-chevron-up"></i></button>
@@ -1576,10 +1683,10 @@ function renderPhotoDeviceControls(index, member, target, device) {
   const previewAttr = target === 'team' ? 'data-team-photo-preview' : 'data-photo-preview';
   const previewClass = target === 'team' ? 'team-photo-preview' : 'photo-adjust-preview';
   const updateFn = target === 'team' ? 'updateTeamPhotoPreview' : 'updatePhotoPreview';
-  const title = isMobile ? '手機版照片位置' : '電腦版照片位置';
+  const title = isMobile ? '手機版照片位置' : '照片位置';
   const ratio = isMobile ? '9:16 預覽' : (target === 'team' ? '團隊卡片預覽' : '詳細頁預覽');
   return `
-    <div class="photo-device-card ${isMobile ? 'mobile' : 'desktop'}">
+    <div class="photo-device-card ${isMobile ? 'mobile legacy' : 'desktop'}">
       <div class="photo-device-title">${title}<span>${ratio}</span></div>
       <div class="${previewClass}" ${previewAttr}="${index}" data-photo-device="${device}" style="--px:${getPhotoValue(member, device, 'x')}%;--py:${getPhotoValue(member, device, 'y')}%;--pz:${getPhotoValue(member, device, 'z')}" onpointerdown="startPhotoDrag(event,${index},'${device}')" onpointermove="dragPhoto(event)" onpointerup="endPhotoDrag()" onpointerleave="endPhotoDrag()">
         ${member.avatar || member.image ? `<img src="${member.avatar || member.image}" alt="">` : ''}
@@ -1588,7 +1695,7 @@ function renderPhotoDeviceControls(index, member, target, device) {
         <div class="field"><label>左右位置</label><input id="member-photo-${device}-x-${index}" type="range" min="0" max="100" value="${getPhotoValue(member, device, 'x')}" oninput="setPhotoValue(window.data.team.members[${index}], '${device}', 'x', Number(this.value));this.nextElementSibling.textContent=this.value+'%';${updateFn}(${index},'${device}');schedulePreviewRefresh()"><div class="field-hint">${getPhotoValue(member, device, 'x')}%</div></div>
         <div class="field"><label>上下位置</label><input id="member-photo-${device}-y-${index}" type="range" min="0" max="100" value="${getPhotoValue(member, device, 'y')}" oninput="setPhotoValue(window.data.team.members[${index}], '${device}', 'y', Number(this.value));this.nextElementSibling.textContent=this.value+'%';${updateFn}(${index},'${device}');schedulePreviewRefresh()"><div class="field-hint">${getPhotoValue(member, device, 'y')}%</div></div>
       </div>
-      <div class="field"><label>縮放</label><input id="member-photo-${device}-z-${index}" type="range" min="1" max="1.8" step="0.05" value="${getPhotoValue(member, device, 'z')}" oninput="setPhotoValue(window.data.team.members[${index}], '${device}', 'z', Number(this.value));this.nextElementSibling.textContent=this.value+'x';${updateFn}(${index},'${device}');schedulePreviewRefresh()"><div class="field-hint">${getPhotoValue(member, device, 'z')}x</div></div>
+      <div class="field legacy"><label>縮放</label><input id="member-photo-${device}-z-${index}" type="range" min="1" max="1.8" step="0.05" value="${getPhotoValue(member, device, 'z')}" oninput="setPhotoValue(window.data.team.members[${index}], '${device}', 'z', Number(this.value));this.nextElementSibling.textContent=this.value+'x';${updateFn}(${index},'${device}');schedulePreviewRefresh()"><div class="field-hint">${getPhotoValue(member, device, 'z')}x</div></div>
     </div>`;
 }
 
@@ -1601,7 +1708,7 @@ window.renderMembers = () => {
       <div class="list-item-header">
         <div style="display:flex;align-items:center;gap:10px">
           ${m.avatar ? `<img class="img-preview" src="${m.avatar}" onerror="this.style.display='none'" style="border-radius:50%">` : ''}
-          <span class="list-item-title">${m.name || '未命名成員'} ${m.role ? `<span style="color:var(--muted);font-weight:300;font-size:0.8rem">/ ${m.role}</span>` : ''}</span>
+          <span class="list-item-title">${escHtml(m.name || '未命名成員')} ${m.role ? `<span style="color:var(--muted);font-weight:300;font-size:0.8rem">/ ${escHtml(m.role)}</span>` : ''}</span>
         </div>
         <div class="list-item-actions">
           <button class="btn-icon" onclick="moveArr('team','members',${i},-1);renderMembers();renderMemberPageList();schedulePreviewRefresh()"><i class="fas fa-chevron-up"></i></button>
@@ -1610,27 +1717,27 @@ window.renderMembers = () => {
         </div>
       </div>
       <div class="field-row">
-        <div class="field"><label>姓名</label><input value="${m.name || ''}" oninput="window.data.team.members[${i}].name=this.value;renderMemberPageList();schedulePreviewRefresh()"></div>
-        <div class="field"><label>職稱</label><input value="${m.role || ''}" oninput="window.data.team.members[${i}].role=this.value;schedulePreviewRefresh()"></div>
+        <div class="field"><label>姓名</label><input value="${escHtml(m.name || '')}" oninput="window.data.team.members[${i}].name=this.value;renderMemberPageList();schedulePreviewRefresh()"></div>
+        <div class="field"><label>職稱</label><input value="${escHtml(m.role || '')}" oninput="window.data.team.members[${i}].role=this.value;schedulePreviewRefresh()"></div>
       </div>
-      <div class="field"><label>封面標題</label><input value="${m.cover_title || ''}" placeholder="VISIONARY / STRATEGIST" oninput="window.data.team.members[${i}].cover_title=this.value;schedulePreviewRefresh()"></div>
-      <div class="field"><label>照片 URL / 上傳</label><input value="${m.avatar || m.image || ''}" oninput="window.data.team.members[${i}].avatar=this.value;window.data.team.members[${i}].image=this.value;updateTeamPhotoPreviewImage(${i},this.value);schedulePreviewRefresh()"><input type="file" accept="image/*" onchange="uploadMemberAvatar(this,${i})" style="margin-top:8px"><div class="upload-status" data-upload-status="member-${i}"></div></div>
+      <div class="field legacy"><label>封面標題</label><input value="${escHtml(m.cover_title || '')}" placeholder="VISIONARY / STRATEGIST" oninput="window.data.team.members[${i}].cover_title=this.value;schedulePreviewRefresh()"></div>
+      <div class="field"><label>照片 URL / 上傳</label><input value="${escHtml(m.avatar || m.image || '')}" oninput="window.data.team.members[${i}].avatar=this.value;window.data.team.members[${i}].image=this.value;updateTeamPhotoPreviewImage(${i},this.value);schedulePreviewRefresh()"><input type="file" accept="image/*" onchange="uploadMemberAvatar(this,${i})" style="margin-top:8px"><div class="upload-status" data-upload-status="member-${i}"></div></div>
       <div class="photo-device-grid">
         ${renderPhotoDeviceControls(i, m, 'team', 'desktop')}
         ${renderPhotoDeviceControls(i, m, 'team', 'mobile')}
       </div>
-      <div class="field"><label>簡短介紹</label><textarea oninput="window.data.team.members[${i}].bio=this.value;schedulePreviewRefresh()">${m.bio || ''}</textarea></div>
+      <div class="field"><label>簡短介紹</label><textarea oninput="window.data.team.members[${i}].bio=this.value;schedulePreviewRefresh()">${escHtml(m.bio || '')}</textarea></div>
       <div class="field-row">
-        <div class="field"><label>英文職稱</label><input value="${m.role_en || ''}" placeholder="DIRECTOR / FOUNDER" oninput="window.data.team.members[${i}].role_en=this.value;schedulePreviewRefresh()"></div>
-        <div class="field"><label>照片上的短職稱</label><input value="${m.role_short || ''}" placeholder="DIRECTOR" oninput="window.data.team.members[${i}].role_short=this.value;schedulePreviewRefresh()"></div>
+        <div class="field"><label>英文職稱</label><input value="${escHtml(m.role_en || '')}" placeholder="DIRECTOR / FOUNDER" oninput="window.data.team.members[${i}].role_en=this.value;schedulePreviewRefresh()"></div>
+        <div class="field"><label>照片上的短職稱</label><input value="${escHtml(m.role_short || '')}" placeholder="DIRECTOR" oninput="window.data.team.members[${i}].role_short=this.value;schedulePreviewRefresh()"></div>
       </div>
-      <div class="field"><label>介紹段落（顯示在展開的介紹裡，留白則用簡短介紹）</label><textarea oninput="window.data.team.members[${i}].lead=this.value;schedulePreviewRefresh()">${m.lead || ''}</textarea></div>
-      <div class="field"><label>專長標籤（用逗號分隔）</label><input value="${Array.isArray(m.tags) ? m.tags.join('、') : (m.tags || '')}" placeholder="商業廣告、品牌形象、FPV 空拍" oninput="window.data.team.members[${i}].tags=this.value.split(/[,，、]/).map(s=>s.trim()).filter(Boolean);schedulePreviewRefresh()"></div>
+      <div class="field"><label>介紹段落（顯示在展開的介紹裡，留白則用簡短介紹）</label><textarea oninput="window.data.team.members[${i}].lead=this.value;schedulePreviewRefresh()">${escHtml(m.lead || '')}</textarea></div>
+      <div class="field"><label>專長標籤（用逗號分隔）</label><input value="${escHtml(Array.isArray(m.tags) ? m.tags.join('、') : (m.tags || ''))}" placeholder="商業廣告、品牌形象、FPV 空拍" oninput="window.data.team.members[${i}].tags=this.value.split(/[,，、]/).map(s=>s.trim()).filter(Boolean);schedulePreviewRefresh()"></div>
       <div class="field"><div class="list-header"><label>經歷與作品（同類別會自動合併）</label><button class="btn-add" onclick="addCredit(${i})"><i class="fas fa-plus"></i> 新增經歷</button></div><div class="list-items" id="credits-${i}"></div></div>
-      <div class="field"><label>舊版完整介紹（新版網站只在「經歷與作品」留白時讀取）</label><textarea style="min-height:100px" oninput="window.data.team.members[${i}].full_bio=this.value;schedulePreviewRefresh()">${m.full_bio || ''}</textarea></div>
+      <div class="field"><label>舊版完整介紹（新版網站只在「經歷與作品」留白時讀取）</label><textarea style="min-height:100px" oninput="window.data.team.members[${i}].full_bio=this.value;schedulePreviewRefresh()">${escHtml(m.full_bio || '')}</textarea></div>
       <div class="field-row">
-        <div class="field"><label>Instagram 網址</label><input value="${m.ig_url || ''}" oninput="window.data.team.members[${i}].ig_url=this.value;schedulePreviewRefresh()"></div>
-        <div class="field"><label>作品集網址</label><input value="${m.portfolio_url || ''}" oninput="window.data.team.members[${i}].portfolio_url=this.value;schedulePreviewRefresh()"></div>
+        <div class="field"><label>Instagram 網址</label><input value="${escHtml(m.ig_url || '')}" oninput="window.data.team.members[${i}].ig_url=this.value;schedulePreviewRefresh()"></div>
+        <div class="field"><label>作品集網址</label><input value="${escHtml(m.portfolio_url || '')}" oninput="window.data.team.members[${i}].portfolio_url=this.value;schedulePreviewRefresh()"></div>
       </div>
     </div>`).join('');
   items.forEach((m, i) => renderCredits(i));
@@ -1658,6 +1765,9 @@ window.addCredit = i => {
   renderCredits(i); schedulePreviewRefresh();
 };
 window.moveItems = moveItems;
+// 欄位的 inline 事件需要能從全域呼叫
+window.renderMemberPageList = () => renderMemberPageList();
+window.schedulePreviewRefresh = () => schedulePreviewRefresh();
 window.addMember = () => {
   window.data.team.members.push({name:'', role:'', cover_title:'', avatar:'', image:'', bio:'', full_bio:'', ig_url:'', portfolio_url:'', photo_x:50, photo_y:20, photo_zoom:1, photo_mobile_x:50, photo_mobile_y:20, photo_mobile_zoom:1});
   renderMembers();
@@ -1676,15 +1786,15 @@ function renderMemberPageList() {
       <div class="list-item-header">
         <div style="display:flex;align-items:center;gap:10px">
           ${m.avatar || m.image ? `<img class="img-preview" src="${m.avatar || m.image}" onerror="this.style.display='none'" style="border-radius:6px">` : ''}
-          <span class="list-item-title">${m.name || '未命名成員'} / 成員頁</span>
+          <span class="list-item-title">${escHtml(m.name || '未命名成員')} / 成員頁</span>
         </div>
       </div>
-      <div class="field"><label>成員照片 URL / 上傳</label><input value="${m.avatar || m.image || ''}" oninput="window.data.team.members[${i}].avatar=this.value;window.data.team.members[${i}].image=this.value;updatePhotoPreviewImage(${i},this.value);renderMemberPageList();schedulePreviewRefresh()"><input type="file" accept="image/*" onchange="uploadMemberAvatar(this,${i})" style="margin-top:8px"><div class="upload-status" data-upload-status="member-${i}"></div></div>
+      <div class="field"><label>成員照片 URL / 上傳</label><input value="${escHtml(m.avatar || m.image || '')}" oninput="window.data.team.members[${i}].avatar=this.value;window.data.team.members[${i}].image=this.value;updatePhotoPreviewImage(${i},this.value);renderMemberPageList();schedulePreviewRefresh()"><input type="file" accept="image/*" onchange="uploadMemberAvatar(this,${i})" style="margin-top:8px"><div class="upload-status" data-upload-status="member-${i}"></div></div>
       <div class="photo-device-grid">
         ${renderPhotoDeviceControls(i, m, 'member', 'desktop')}
         ${renderPhotoDeviceControls(i, m, 'member', 'mobile')}
       </div>
-      <div class="field"><label>完整介紹 / 連結</label><textarea style="min-height:220px" oninput="window.data.team.members[${i}].full_bio=this.value;schedulePreviewRefresh()">${m.full_bio || ''}</textarea></div>
+      <div class="field"><label>完整介紹 / 連結</label><textarea style="min-height:220px" oninput="window.data.team.members[${i}].full_bio=this.value;schedulePreviewRefresh()">${escHtml(m.full_bio || '')}</textarea></div>
     </div>`).join('');
 }
 
@@ -1704,7 +1814,7 @@ function injectMemberPreviewSelector() {
   if (oldSelector) oldSelector.remove();
   const selector = document.createElement('div');
   selector.className = 'preview-member-select';
-  selector.innerHTML = `<span>預覽成員</span>${items.map((m,i)=>`<button type="button" class="preview-member-btn ${i === currentPreviewMemberIndex ? 'active' : ''}" data-member-preview-index="${i}">${m.name || `成員 ${i + 1}`}</button>`).join('')}`;
+  selector.innerHTML = `<span>預覽成員</span>${items.map((m,i)=>`<button type="button" class="preview-member-btn ${i === currentPreviewMemberIndex ? 'active' : ''}" data-member-preview-index="${i}">${escHtml(m.name || `成員 ${i + 1}`)}</button>`).join('')}`;
   el.prepend(selector);
   selector.querySelectorAll('[data-member-preview-index]').forEach(btn => {
     btn.addEventListener('click', () => setPreviewMember(Number(btn.dataset.memberPreviewIndex)));
@@ -1747,61 +1857,102 @@ window.moveArr = (page, key, i, dir) => {
 // Save
 window.currentPanel = 'dashboard';
 window.saveCurrentPanel = async () => {
-  const panel = window.currentPanel;
-  if(panel==='dashboard') return;
   const btn = document.getElementById('btn-save');
-  btn.disabled=true; btn.innerHTML='<div class="spinner"></div> 儲存中...';
-
-  if(panel==='home') {
-    ['hero_text','logo','hero_video','hero_video_mobile','hero_word','intro','manifesto','cloudinary_preset'].forEach(k=>{
-      const el=document.getElementById('home-'+k); if(el) window.data.home[k]=el.value;
-    });
-    window.data.home.featured = featuredList();
+  if (btn.disabled) return;
+  if (!dataLoaded) { showToast('資料還沒讀取完成，請重新整理後再儲存', 'error'); return; }
+  collectCurrentPanelDraft();
+  const pages = dirtyDocs();
+  if (!pages.length) { showToast('沒有需要儲存的變更'); return; }
+  btn.disabled = true; btn.innerHTML = '<div class="spinner"></div> 儲存中...';
+  const done = [], failed = [];
+  for (const page of pages) {
+    try {
+      const payload = stripVolatileImageUrls(window.data[page]);
+      if (page === 'works') LEGACY_WORKS_CATS.forEach(category => delete payload[category.key]);
+      const sig = sigOf(page);
+      await setDoc(doc(db, 'pages', page), JSON.parse(JSON.stringify(payload)));
+      savedSig[page] = sig; // 儲存期間又改的內容仍會標示為未儲存
+      if (page === 'works') rememberSavedWorks();
+      done.push(DOC_NAMES[page]);
+    } catch (e) { console.error(e); failed.push(DOC_NAMES[page] + '（' + e.message + '）'); }
   }
-  if(panel==='works') {
-    window.data.works.title=document.getElementById('works-title').value;
-    window.data.works.subtitle=document.getElementById('works-subtitle').value;
-    LEGACY_WORKS_CATS.forEach(category => delete window.data.works[category.key]);
-  }
-  if(panel==='team') {
-    window.data.team.title=document.getElementById('team-title').value;
-    window.data.team.subtitle=document.getElementById('team-subtitle').value;
-    collectTeamStyleFromFields('team');
-  }
-  if(panel==='member') {
-    collectTeamStyleFromFields('member');
-  }
-  if(panel==='about') {
-    ['title','subtitle','body','headline'].forEach(k=>{
-      const el=document.getElementById('about-'+k); if(el) window.data.about[k]=el.value;
-    });
-  }
-  if(panel==='site') {
-    document.querySelectorAll('[data-copy]').forEach(el => { window.data.site[el.dataset.copy] = el.value; });
-  }
-  if(panel==='contact') {
-    ['title','subtitle','address','email','phone','formspree_id'].forEach(k=>{
-      const el=document.getElementById('contact-'+k); if(el) window.data.contact[k]=el.value;
-    });
-  }
-
-  try {
-    if (panel === 'team' || panel === 'member') {
-      window.data.team = stripVolatileImageUrls(window.data.team);
-      await setDoc(doc(db,'pages','team'), window.data.team);
-    }
-    else {
-      window.data[panel] = stripVolatileImageUrls(window.data[panel]);
-      await setDoc(doc(db,'pages',panel), window.data[panel]);
-      if (panel === 'works') rememberSavedWorks();
-    }
-    showToast('\u5df2\u5132\u5b58\u4e26\u66f4\u65b0\u9810\u89bd');
-    updateStats();
-    syncPreviewCache();
-    refreshPreview();
-  } catch(e) { showToast('\u5132\u5b58\u5931\u6557\uff1a' + e.message, 'error'); }
-  btn.disabled=false; btn.innerHTML='<i class="fas fa-save"></i> \u5132\u5b58\u8b8a\u66f4';
+  showToast(failed.length ? '儲存失敗：' + failed.join('、') : '已儲存：' + done.join('、'), failed.length ? 'error' : 'success');
+  updateStats(); updateDirty(); syncPreviewCache(); refreshPreview();
+  if (window.currentPanel === 'home') renderFeatured();
+  btn.disabled = false; btn.innerHTML = '<i class="fas fa-save"></i> 儲存變更';
 };
+document.addEventListener('keydown', event => {
+  if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 's') { event.preventDefault(); saveCurrentPanel(); }
+});
+
+// 刪除前先確認（分類有自己的確認訊息）
+document.addEventListener('click', event => {
+  const del = event.target.closest && event.target.closest('.btn-icon.danger');
+  if (!del || del.hasAttribute('data-own-confirm')) return;
+  const item = del.closest('.list-item'), name = item && item.querySelector('.list-item-title');
+  const label = del.closest('[id^="credits-"]') ? '這筆經歷' : name ? `「${name.textContent.trim()}」` : '這個項目';
+  if (!confirm(`確定刪除${label}？\n按「儲存變更」前，重新整理可以復原。`)) { event.preventDefault(); event.stopImmediatePropagation(); }
+}, true);
+// 新增、刪除、上下移動等按鈕操作後，同步草稿與預覽
+document.getElementById('main').addEventListener('click', event => {
+  if (!dataLoaded || !event.target.closest('button') || event.target.closest('#btn-save')) return;
+  const before = document.getElementById('main').dataset.sig || '';
+  const now = DOCS.map(sigOf).join('|');
+  if (now !== before) { document.getElementById('main').dataset.sig = now; if (dirtyDocs().length) schedulePreviewRefresh(); else updateDirty(); }
+});
+
+// 備份與還原
+window.downloadBackup = () => {
+  if (!dataLoaded) { showToast('資料還沒讀取完成', 'error'); return; }
+  collectCurrentPanelDraft();
+  const pages = Object.fromEntries(DOCS.map(p => [p, stripVolatileImageUrls(window.data[p])]));
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify({ type: 'uprise-backup', savedAt: new Date().toISOString(), pages }, null, 2)], { type: 'application/json' }));
+  a.download = 'uprise-backup-' + new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Taipei' }).format(new Date()) + '.json';
+  a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
+window.restoreBackup = async input => {
+  const file = input.files && input.files[0]; input.value = '';
+  if (!file || !dataLoaded) return;
+  try {
+    const b = JSON.parse(await file.text());
+    if (!b || b.type !== 'uprise-backup' || !b.pages || typeof b.pages !== 'object') throw new Error('這不是後台下載的備份檔');
+    const when = b.savedAt ? new Date(b.savedAt).toLocaleString('zh-TW') : '未知時間';
+    if (!confirm(`還原 ${when} 的備份？\n會取代目前畫面上的草稿，按「儲存變更」後才會更新正式網站。`)) return;
+    DOCS.forEach(p => { if (b.pages[p] && typeof b.pages[p] === 'object') window.data[p] = b.pages[p]; });
+    seedServices(); renderAll(); updateStats(); updateDirty(); syncPreviewCache(); refreshPreview();
+    showToast('已還原為草稿，確認後請儲存');
+  } catch (e) { showToast('還原失敗：' + e.message, 'error'); }
+};
+
+// 內容檢查：列出會影響前台的問題
+function renderContentCheck() {
+  const box = document.getElementById('content-check'), issues = [];
+  const add = (panel, text) => issues.push({ panel, text });
+  const seen = new Map();
+  window.data.works.portfolio_categories.forEach(c => {
+    if (!c.items.length) add('works', `分類「${c.name || '未命名'}」沒有作品，前台不會顯示`);
+    c.items.forEach(w => {
+      const id = videoId(w.link), name = w.title || '未命名作品';
+      if (!id) add('works', `「${name}」的 YouTube 連結無法辨識，客戶點了不會播放`);
+      else if (seen.has(id)) add('works', `「${name}」與「${seen.get(id)}」是同一支影片`);
+      else seen.set(id, name);
+      if (!String(w.title || '').trim()) add('works', `有作品沒有標題（${c.name || '未命名分類'}）`);
+      if (!String(w.client || '').trim()) add('works', `「${name}」沒有填客戶名稱`);
+    });
+  });
+  const lost = featuredList().filter(l => !seen.has(videoId(l))).length;
+  if (lost) add('home', `首頁精選有 ${lost} 部影片已不在作品頁`);
+  const c = window.data.contact;
+  if (!String(c.email || '').trim()) add('contact', '聯絡頁沒有填 Email');
+  if (!String(c.phone || '').trim()) add('contact', '聯絡頁沒有填電話');
+  if (!String(c.formspree_id || '').trim()) add('contact', '沒有設定 Formspree ID（前台會用內建的 ID）');
+  (window.data.team.members || []).forEach(m => { if (!(m.avatar || m.image)) add('team', `成員「${m.name || '未命名'}」沒有照片`); });
+  box.innerHTML = issues.length ? issues.map(i => `<button type="button" data-goto="${i.panel}">${escHtml(i.text)}　<span style="color:var(--accent)">前往${DOC_NAMES[i.panel]} →</span></button>`).join('') : '<div class="check-ok"><i class="fas fa-check"></i> 沒有發現問題</div>';
+}
+document.getElementById('content-check').addEventListener('click', event => {
+  const b = event.target.closest('[data-goto]'); if (b) document.querySelector(`.nav-item[data-panel="${b.dataset.goto}"]`).click();
+});
 
 // Stats
 function updateStats() {
@@ -1811,6 +1962,7 @@ function updateStats() {
   document.getElementById('stat-team').textContent = (window.data.team.members||[]).length;
   document.getElementById('stat-services').textContent = (window.data.home.services||[]).length;
   document.getElementById('stat-bts').textContent = (window.data.home.behind_the_scenes||[]).length;
+  renderContentCheck();
 }
 
 // Navigation and preview
@@ -1832,9 +1984,23 @@ function withPreviewParam(href) {
   const [base, hash] = href.split('#');
   return base + (base.includes('?') ? '&' : '?') + 'preview=' + Date.now() + (hash ? '#' + hash : '');
 }
+let previewJump = null; // 下次預覽載入後要捲到的區塊
 window.refreshPreview = () => {
   const iframe=document.getElementById('site-preview');
+  if (matchMedia('(max-width: 900px)').matches) return; // 手機後台不顯示預覽
   const href = iframe.dataset.previewPage || iframe.getAttribute('src') || '../index.html';
+  let y = 0; try { y = iframe.contentWindow.scrollY || 0; } catch (e) { /* noop */ }
+  const jump = previewJump; previewJump = null;
+  iframe.onload = () => {
+    iframe.onload = null;
+    if (!y && !jump) return;
+    let n = 0; const go = () => { try {
+      const w = iframe.contentWindow, el = jump && w.document.querySelector(jump);
+      const to = el ? el.getBoundingClientRect().top + w.scrollY - 60 : y;
+      if (!w.document.body.classList.contains('is-loading') && w.document.documentElement.scrollHeight > to) { w.scrollTo(0, to); if (Math.abs(w.scrollY - to) < 4) return; }
+    } catch (e) { return; } if (++n < 25) setTimeout(go, 200); };
+    setTimeout(go, 400);
+  };
   iframe.src = withPreviewParam(href);
 };
 window.togglePreviewDevice = () => document.getElementById('preview-pane').classList.toggle('mobile');
@@ -1851,6 +2017,7 @@ function updatePreviewPage(panel) {
 document.querySelectorAll('.nav-item').forEach(item=>{
   item.addEventListener('click',()=>{
     const panel=item.dataset.panel;
+    collectCurrentPanelDraft();
     document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
     document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
     item.classList.add('active');
@@ -1859,7 +2026,7 @@ document.querySelectorAll('.nav-item').forEach(item=>{
     document.getElementById('main').scrollTop = 0;
     if (panel === 'home') renderFeatured();
     document.getElementById('page-title').textContent=panelTitles[panel];
-    document.getElementById('btn-save').style.display=panel==='dashboard'?'none':'flex';
+    if (panel === 'dashboard') updateStats();
     updatePreviewPage(panel);
   });
 });
